@@ -1,0 +1,2256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HousingSA - Agency Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        dark: {
+                            bg: '#0f172a',
+                            card: '#1e293b',
+                            border: '#334155',
+                            text: '#f1f5f9',
+                            muted: '#94a3b8'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* ============================================ */
+        /* GLOBAL STYLES */
+        /* ============================================ */
+        * { 
+            font-family: 'Inter', sans-serif; 
+        }
+
+        /* ============================================ */
+        /* GLASS MORPHISM & GRADIENT EFFECTS */
+        /* ============================================ */
+        .glass { 
+            background: rgba(255, 255, 255, 0.95); 
+            backdrop-filter: blur(10px); 
+        }
+
+        .dark .glass { 
+            background: rgba(30, 41, 59, 0.95); 
+        }
+
+        .gradient-text { 
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); 
+            -webkit-background-clip: text; 
+            -webkit-text-fill-color: transparent; 
+        }
+
+        /* ============================================ */
+        /* CARD & HOVER EFFECTS */
+        /* ============================================ */
+        .card-hover { 
+            transition: all 0.3s ease; 
+            cursor: pointer; 
+        }
+
+        .card-hover:hover { 
+            transform: translateY(-4px); 
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1); 
+        }
+
+        .dark .card-hover:hover { 
+            box-shadow: 0 20px 40px rgba(0,0,0,0.4); 
+        }
+
+        .metric-card { 
+            background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%); 
+            border: 1px solid #e2e8f0; 
+        }
+
+        .dark .metric-card { 
+            background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%); 
+            border: 1px solid #334155; 
+        }
+
+        /* ============================================ */
+        /* ANIMATIONS */
+        /* ============================================ */
+        .pulse-dot { 
+            animation: pulse 2s infinite; 
+        }
+
+        @keyframes pulse { 
+            0%, 100% { opacity: 1; } 
+            50% { opacity: 0.5; } 
+        }
+
+        .slide-in { 
+            animation: slideIn 0.5s ease-out; 
+        }
+
+        @keyframes slideIn { 
+            from { opacity: 0; transform: translateX(20px); } 
+            to { opacity: 1; transform: translateX(0); } 
+        }
+
+        .fade-in { 
+            animation: fadeIn 0.3s ease-out; 
+        }
+
+        @keyframes fadeIn { 
+            from { opacity: 0; transform: scale(0.95); } 
+            to { opacity: 1; transform: scale(1); } 
+        }
+
+        /* ============================================ */
+        /* STATUS BADGES */
+        /* ============================================ */
+        .status-badge { 
+            padding: 4px 12px; 
+            border-radius: 20px; 
+            font-size: 12px; 
+            font-weight: 600; 
+        }
+
+        .status-active { 
+            background: #dcfce7; 
+            color: #166534; 
+        }
+
+        .dark .status-active { 
+            background: #14532d; 
+            color: #86efac; 
+        }
+
+        .status-pending { 
+            background: #fef3c7; 
+            color: #92400e; 
+        }
+
+        .dark .status-pending { 
+            background: #78350f; 
+            color: #fcd34d; 
+        }
+
+        .status-vetting { 
+            background: #dbeafe; 
+            color: #1e40af; 
+        }
+
+        .dark .status-vetting { 
+            background: #1e3a8a; 
+            color: #93c5fd; 
+        }
+
+        /* ============================================ */
+        /* SIDEBAR & NAVIGATION */
+        /* ============================================ */
+        .sidebar-item { 
+            transition: all 0.2s; 
+        }
+
+        .sidebar-item:hover { 
+            background: rgba(99, 102, 241, 0.1); 
+            color: #4f46e5; 
+        }
+
+        .sidebar-item.active { 
+            background: #4f46e5; 
+            color: white; 
+        }
+
+        /* ============================================ */
+        /* DARK MODE - BODY STYLING */
+        /* ============================================ */
+        .dark body { 
+            background-color: #0f172a; 
+            color: #f1f5f9; 
+        }
+
+        .dark .bg-white { 
+            background-color: #1e293b; 
+        }
+
+        .dark .bg-gray-50 { 
+            background-color: #0f172a; 
+        }
+
+        .dark .bg-gray-100 { 
+            background-color: #334155; 
+        }
+
+        .dark .bg-gray-800 { 
+            background-color: #1e293b; 
+        }
+
+        .dark .bg-gray-900 { 
+            background-color: #0f172a; 
+        }
+
+        /* ============================================ */
+        /* DARK MODE - TEXT & BORDER STYLING */
+        /* ============================================ */
+        .dark .text-gray-800 { 
+            color: #f1f5f9; 
+        }
+
+        .dark .text-gray-600 { 
+            color: #94a3b8; 
+        }
+
+        .dark .text-gray-500 { 
+            color: #64748b; 
+        }
+
+        .dark .border-gray-200 { 
+            border-color: #334155; 
+        }
+
+        .dark .border-gray-100 { 
+            border-color: #334155; 
+        }
+
+        .dark .border-gray-300 { 
+            border-color: #475569; 
+        }
+
+        .dark .hover\:bg-gray-50:hover { 
+            background-color: #334155; 
+        }
+
+        .dark .hover\:bg-gray-100:hover { 
+            background-color: #475569; 
+        }
+
+        .dark .divide-gray-100 > * { 
+            border-color: #334155; 
+        }
+
+        /* ============================================ */
+        /* TOGGLE CHECKBOX */
+        /* ============================================ */
+        .toggle-checkbox:checked { 
+            right: 0; 
+            border-color: #4f46e5; 
+        }
+
+        .toggle-checkbox:checked + .toggle-label { 
+            background-color: #4f46e5; 
+        }
+
+        /* ============================================ */
+        /* MODALS */
+        /* ============================================ */
+        .modal-overlay { 
+            background: rgba(0, 0, 0, 0.5); 
+            backdrop-filter: blur(4px); 
+        }
+
+        .dark .modal-overlay { 
+            background: rgba(0, 0, 0, 0.7); 
+        }
+
+        /* ============================================ */
+        /* PROGRESS & STEPS */
+        /* ============================================ */
+        .progress-bar { 
+            transition: width 0.5s ease; 
+        }
+
+        .step-active { 
+            background: #4f46e5; 
+            color: white; 
+        }
+
+        .step-completed { 
+            background: #10b981; 
+            color: white; 
+        }
+
+        .step-pending { 
+            background: #e5e7eb; 
+            color: #6b7280; 
+        }
+
+        .dark .step-pending { 
+            background: #374151; 
+            color: #9ca3af; 
+        }
+
+        /* ============================================ */
+        /* UTILITY CLASSES */
+        /* ============================================ */
+        .whatsapp-green { 
+            background: #25D366; 
+        }
+    </style>
+</head>
+<body class="bg-gray-50 text-gray-800 antialiased transition-colors duration-300">
+    
+    <!-- ============================================
+         TOP NAVIGATION BAR
+         ============================================ -->
+    <nav class="fixed top-0 w-full bg-white border-b border-gray-200 z-50 px-6 py-4 transition-colors duration-300">
+        <div class="flex items-center justify-between max-w-full">
+            
+            <!-- BRAND & LOGO -->
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 bg-gradient-to-br from-indigo-600 to-purple-600 rounded-xl flex items-center justify-center text-white font-bold text-lg">
+                    H
+                </div>
+                <div>
+                    <h1 class="font-bold text-xl tracking-tight">
+                        HousingSA 
+                        <span class="text-xs font-normal text-gray-500 bg-gray-100 px-2 py-1 rounded-full ml-2">
+                            AGENCY
+                        </span>
+                    </h1>
+                    <p class="text-xs text-gray-500">Cape Property Group</p>
+                </div>
+            </div>
+            
+            <!-- NAV ACTIONS (Dark Mode, Notifications, Profile) -->
+            <div class="flex items-center gap-6">
+                
+                <!-- DARK MODE TOGGLE -->
+                <div class="flex items-center gap-3 pl-4 border-l border-gray-200">
+                    <span class="text-sm text-gray-500">
+                        <i class="fas fa-sun"></i>
+                    </span>
+                    <div class="relative inline-block w-12 mr-2 align-middle select-none transition duration-200 ease-in">
+                        <input 
+                            type="checkbox" 
+                            name="toggle" 
+                            id="darkModeToggle" 
+                            class="toggle-checkbox absolute block w-6 h-6 rounded-full bg-white border-4 border-gray-300 appearance-none cursor-pointer transition-all duration-300 ease-in-out left-0 top-0"/>
+                        <label 
+                            for="darkModeToggle" 
+                            class="toggle-label block overflow-hidden h-6 rounded-full bg-gray-300 cursor-pointer transition-colors duration-300 ease-in-out">
+                        </label>
+                    </div>
+                    <span class="text-sm text-gray-500">
+                        <i class="fas fa-moon"></i>
+                    </span>
+                </div>
+
+                <!-- NOTIFICATION BELL -->
+                <button class="relative p-2 text-gray-500 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors" title="View Notifications">
+                    <i class="fas fa-bell text-xl"></i>
+                    <span class="absolute top-1 right-1 w-2 h-2 bg-red-500 rounded-full pulse-dot"></span>
+                </button>
+
+                <!-- MESSAGE ENVELOPE -->
+                <button class="relative p-2 text-gray-500 hover:text-indigo-600 hover:bg-indigo-50 rounded-lg transition-colors" title="View Messages">
+                    <i class="fas fa-envelope text-xl"></i>
+                    <span class="absolute top-1 right-1 w-2 h-2 bg-indigo-500 rounded-full"></span>
+                </button>
+
+                <!-- USER PROFILE -->
+                <div class="flex items-center gap-3 pl-6 border-l border-gray-200">
+                    <div class="text-right hidden md:block">
+                        <p class="text-sm font-semibold">Sarah Mitchell</p>
+                        <p class="text-xs text-gray-500">Senior Agent</p>
+                    </div>
+                    <img 
+                        src="https://i.pravatar.cc/150?img=5" 
+                        class="w-10 h-10 rounded-full border-2 border-indigo-100" 
+                        alt="Profile">
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <div class="flex pt-20">
+        <!-- ============================================
+             LEFT SIDEBAR
+             ============================================ -->
+        <aside class="fixed left-0 top-20 w-64 h-full bg-white border-r border-gray-200 overflow-y-auto pb-20 transition-colors duration-300">
+            <div class="p-4">
+                
+                <!-- LIVE DASHBOARD SUMMARY CARD -->
+                <div class="bg-gradient-to-br from-indigo-50 to-purple-50 rounded-2xl p-4 mb-6 border border-indigo-100 transition-colors duration-300">
+                    <div class="flex items-center gap-2 mb-2">
+                        <div class="w-2 h-2 bg-green-500 rounded-full pulse-dot"></div>
+                        <span class="text-xs font-semibold text-indigo-900">Live Dashboard</span>
+                    </div>
+                    <p class="text-2xl font-bold text-indigo-900">847</p>
+                    <p class="text-xs text-indigo-600">Active Listings</p>
+                </div>
+
+                <!-- SIDEBAR NAVIGATION MENU -->
+                <nav class="space-y-1">
+                    
+                    <!-- Menu Item: Overview -->
+                    <a href="#" 
+                       class="sidebar-item active flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium">
+                        <i class="fas fa-home w-5"></i> 
+                        Overview
+                    </a>
+                    
+                    <!-- Menu Item: Properties -->
+                    <a href="#" 
+                       id="propertiesNavBtn" 
+                       class="sidebar-item flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium text-gray-600 cursor-pointer">
+                        <i class="fas fa-building w-5"></i> 
+                        Properties
+                        <span class="ml-auto bg-gray-100 text-gray-600 text-xs px-2 py-1 rounded-full">847</span>
+                    </a>
+                    
+                    <!-- Menu Item: Tenants -->
+                    <a href="#" 
+                       id="tenantsNavBtn" 
+                       class="sidebar-item flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium text-gray-600 cursor-pointer">
+                        <i class="fas fa-users w-5"></i> 
+                        Tenants
+                        <span class="ml-auto bg-indigo-100 text-indigo-600 text-xs px-2 py-1 rounded-full">156</span>
+                    </a>
+                    
+                    <!-- Menu Item: Vetting Queue -->
+                    <a href="#" 
+                       id="vettingNavBtn" 
+                       class="sidebar-item flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium text-gray-600 cursor-pointer">
+                        <i class="fas fa-clipboard-check w-5"></i> 
+                        Vetting Queue
+                        <span class="ml-auto bg-amber-100 text-amber-600 text-xs px-2 py-1 rounded-full">5</span>
+                    </a>
+                    
+                    <!-- Menu Item: WhatsApp Hub -->
+                    <a href="#" 
+                       class="sidebar-item flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium text-gray-600">
+                        <i class="fab fa-whatsapp w-5 text-green-600"></i> 
+                        WhatsApp Hub
+                        <span class="ml-auto bg-green-100 text-green-600 text-xs px-2 py-1 rounded-full">3</span>
+                    </a>
+                    
+                    <!-- Menu Item: Rent Guarantee -->
+                    <a href="#" 
+                       class="sidebar-item flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium text-gray-600">
+                        <i class="fas fa-shield-alt w-5"></i> 
+                        Rent Guarantee
+                    </a>
+                    
+                    <!-- Menu Item: Leases & Documentation -->
+                    <a href="#" 
+                       class="sidebar-item flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium text-gray-600">
+                        <i class="fas fa-file-contract w-5"></i> 
+                        Leases & Docs
+                    </a>
+                    
+                    <!-- Menu Item: Analytics -->
+                    <a href="#" 
+                       class="sidebar-item flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium text-gray-600">
+                        <i class="fas fa-chart-line w-5"></i> 
+                        Analytics
+                    </a>
+                    
+                    <!-- Menu Item: Settings -->
+                    <a href="#" 
+                       class="sidebar-item flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium text-gray-600">
+                        <i class="fas fa-cog w-5"></i> 
+                        Settings
+                    </a>
+                </nav>
+
+                <!-- PREMIUM PLAN UPGRADE CARD -->
+                <div class="mt-8 p-4 bg-gradient-to-br from-indigo-600 to-purple-600 rounded-2xl text-white">
+                    <div class="flex items-center gap-2 mb-2">
+                        <i class="fas fa-crown text-yellow-300"></i>
+                        <span class="text-xs font-bold">Pro Plan</span>
+                    </div>
+                    <p class="text-xs opacity-90 mb-3">You're on the Agency Pro tier</p>
+                    <button class="w-full py-2 bg-white/20 rounded-lg text-xs font-semibold hover:bg-white/30 transition" title="Learn about Pro Plan features">
+                        View Benefits
+                    </button>
+                </div>
+            </div>
+        </aside>
+
+        <!-- ============================================
+             MAIN CONTENT AREA
+             ============================================ -->
+        <main class="flex-1 ml-64 p-8">
+            
+            <!-- ========== WELCOME BANNER ========== -->
+            <div class="bg-gradient-to-r from-indigo-600 to-purple-600 rounded-3xl p-8 text-white mb-8 relative overflow-hidden">
+                <!-- Decorative background circles -->
+                <div class="absolute top-0 right-0 w-96 h-96 bg-white/10 rounded-full -translate-y-1/2 translate-x-1/2"></div>
+                <div class="absolute bottom-0 left-0 w-64 h-64 bg-white/10 rounded-full translate-y-1/2 -translate-x-1/2"></div>
+                
+                <div class="relative z-10">
+                    <!-- Header: Date, Greeting, Action Button -->
+                    <div class="flex items-start justify-between">
+                        <div>
+                            <p class="text-indigo-200 text-sm font-medium mb-1">
+                                Monday, March 16, 2026
+                            </p>
+                            <h2 class="text-3xl font-bold mb-2">Good afternoon, Sarah! 👋</h2>
+                            <p class="text-indigo-100 max-w-xl">
+                                You have <strong>5 properties</strong> pending vetting and 
+                                <strong>3 new WhatsApp inquiries</strong> today. Your Hatfield listing 
+                                is trending (+45% views).
+                            </p>
+                        </div>
+                        <button class="bg-white text-indigo-600 px-6 py-3 rounded-xl font-semibold hover:bg-indigo-50 transition flex items-center gap-2" title="Create a new property listing">
+                            <i class="fas fa-plus"></i> Add Property
+                        </button>
+                    </div>
+                    
+                    <!-- Key Metrics: Views, Inquiries, Applications -->
+                    <div class="flex gap-6 mt-8">
+                        <!-- Views Today -->
+                        <div class="flex items-center gap-3">
+                            <div class="w-10 h-10 bg-white/20 rounded-xl flex items-center justify-center">
+                                <i class="fas fa-eye"></i>
+                            </div>
+                            <div>
+                                <p class="text-2xl font-bold">2.4k</p>
+                                <p class="text-xs text-indigo-200">Views today</p>
+                            </div>
+                        </div>
+                        
+                        <!-- Inquiries -->
+                        <div class="flex items-center gap-3">
+                            <div class="w-10 h-10 bg-white/20 rounded-xl flex items-center justify-center">
+                                <i class="fas fa-phone"></i>
+                            </div>
+                            <div>
+                                <p class="text-2xl font-bold">18</p>
+                                <p class="text-xs text-indigo-200">Inquiries</p>
+                            </div>
+                        </div>
+                        
+                        <!-- Applications -->
+                        <div class="flex items-center gap-3">
+                            <div class="w-10 h-10 bg-white/20 rounded-xl flex items-center justify-center">
+                                <i class="fas fa-check-circle"></i>
+                            </div>
+                            <div>
+                                <p class="text-2xl font-bold">3</p>
+                                <p class="text-xs text-indigo-200">Applications</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ========== KEY METRICS GRID ========== -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+                <div class="metric-card rounded-2xl p-6 card-hover" id="propertiesCard">
+                    <div class="flex items-center justify-between mb-4">
+                        <div class="w-12 h-12 bg-green-100 rounded-xl flex items-center justify-center text-green-600">
+                            <i class="fas fa-home text-xl"></i>
+                        </div>
+                        <span class="text-xs font-semibold text-green-600 bg-green-50 px-2 py-1 rounded-full">+12 this week</span>
+                    </div>
+                    <p class="text-3xl font-bold text-gray-800">847</p>
+                    <p class="text-sm text-gray-500">Total Listings</p>
+                    <div class="mt-3 flex items-center gap-2 text-xs text-gray-400">
+                        <span class="text-green-600 font-medium">94%</span> occupancy rate
+                    </div>
+                    <div class="mt-2 text-xs text-green-600 font-medium flex items-center gap-1">
+                        Click to manage <i class="fas fa-arrow-right"></i>
+                    </div>
+                </div>
+
+                <div class="metric-card rounded-2xl p-6 card-hover" id="tenantsCard">
+                    <div class="flex items-center justify-between mb-4">
+                        <div class="w-12 h-12 bg-indigo-100 rounded-xl flex items-center justify-center text-indigo-600">
+                            <i class="fas fa-users text-xl"></i>
+                        </div>
+                        <span class="text-xs font-semibold text-indigo-600 bg-indigo-50 px-2 py-1 rounded-full">+5 today</span>
+                    </div>
+                    <p class="text-3xl font-bold text-gray-800">156</p>
+                    <p class="text-sm text-gray-500">Active Tenants</p>
+                    <div class="mt-3 flex items-center gap-2 text-xs text-gray-400">
+                        <span class="text-green-600 font-medium">98%</span> rent collection
+                    </div>
+                    <div class="mt-2 text-xs text-indigo-600 font-medium flex items-center gap-1">
+                        Click to view details <i class="fas fa-arrow-right"></i>
+                    </div>
+                </div>
+
+                <div class="metric-card rounded-2xl p-6 card-hover">
+                    <div class="flex items-center justify-between mb-4">
+                        <div class="w-12 h-12 bg-purple-100 rounded-xl flex items-center justify-center text-purple-600">
+                            <i class="fas fa-shield-alt text-xl"></i>
+                        </div>
+                        <span class="status-badge status-active">Active</span>
+                    </div>
+                    <p class="text-3xl font-bold text-gray-800">142</p>
+                    <p class="text-sm text-gray-500">Rent Guarantees</p>
+                    <div class="mt-3 flex items-center gap-2 text-xs text-gray-400">
+                        R<span class="font-semibold text-gray-600">1.2M</span> protected
+                    </div>
+                </div>
+
+                <div class="metric-card rounded-2xl p-6 card-hover" id="vettingCard">
+                    <div class="flex items-center justify-between mb-4">
+                        <div class="w-12 h-12 bg-amber-100 rounded-xl flex items-center justify-center text-amber-600">
+                            <i class="fas fa-clock text-xl"></i>
+                        </div>
+                        <span class="text-xs font-semibold text-amber-600 bg-amber-50 px-2 py-1 rounded-full">Action needed</span>
+                    </div>
+                    <p class="text-3xl font-bold text-gray-800">5</p>
+                    <p class="text-sm text-gray-500">Pending Vetting</p>
+                    <div class="mt-3 flex items-center gap-2 text-xs text-gray-400">
+                        Avg. <span class="font-semibold text-gray-600">2.3 hrs</span> response
+                    </div>
+                    <div class="mt-2 text-xs text-amber-600 font-medium flex items-center gap-1">
+                        Click to review <i class="fas fa-arrow-right"></i>
+                    </div>
+                </div>
+            </div>
+
+
+            <!-- ========== MAIN CONTENT GRID ========== -->
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                
+                <!-- ========== LEFT COLUMN: PROPERTIES & VETTING ========== -->
+                <div class="lg:col-span-2 space-y-8">
+                    
+                    <!-- *** RECENT LISTINGS SECTION *** -->
+                    <div class="bg-white rounded-2xl border border-gray-200 overflow-hidden transition-colors duration-300">
+                        <div class="p-6 border-b border-gray-100 flex items-center justify-between">
+                            <div>
+                                <h3 class="text-lg font-bold text-gray-800">Recent Listings</h3>
+                                <p class="text-sm text-gray-500">Properties added in the last 7 days</p>
+                            </div>
+                            <button class="text-indigo-600 text-sm font-semibold hover:bg-indigo-50 px-3 py-1 rounded-lg transition" title="See all recent listings">
+                                View All →
+                            </button>
+                        </div>
+                        
+                        <div class="divide-y divide-gray-100">
+                            <!-- Property Item 1 -->
+                            <div class="p-6 hover:bg-gray-50 transition group">
+                                <div class="flex gap-4">
+                                    <div class="relative">
+                                        <img src="https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?w=150&h=150&fit=crop" class="w-24 h-24 rounded-xl object-cover" alt="Property">
+                                        <span class="absolute top-2 left-2 bg-green-500 text-white text-xs font-bold px-2 py-1 rounded-lg">LIVE</span>
+                                    </div>
+                                    <div class="flex-1">
+                                        <div class="flex items-start justify-between mb-1">
+                                            <h4 class="font-semibold text-gray-800 group-hover:text-indigo-600 transition">Modern 2-Bed Apartment</h4>
+                                            <span class="text-lg font-bold text-indigo-600">R12,500<span class="text-sm font-normal text-gray-400">/mo</span></span>
+                                        </div>
+                                        <p class="text-sm text-gray-500 mb-3"><i class="fas fa-map-marker-alt mr-1"></i> Hatfield, Pretoria</p>
+                                        
+                                        <div class="flex items-center gap-4 text-sm">
+                                            <span class="flex items-center gap-1 text-gray-600"><i class="fas fa-bed text-gray-400"></i> 2</span>
+                                            <span class="flex items-center gap-1 text-gray-600"><i class="fas fa-bath text-gray-400"></i> 2</span>
+                                            <span class="flex items-center gap-1 text-gray-600"><i class="fas fa-car text-gray-400"></i> 1</span>
+                                            <span class="text-gray-300">|</span>
+                                            <span class="text-green-600 font-medium"><i class="fas fa-eye mr-1"></i> 234 views</span>
+                                            <span class="text-indigo-600 font-medium"><i class="fas fa-envelope mr-1"></i> 8 inquiries</span>
+                                        </div>
+                                    </div>
+                                    <div class="flex flex-col gap-2">
+                                        <button class="p-2 text-gray-400 hover:text-indigo-600 hover:bg-indigo-50 rounded-lg transition" title="Edit listing"><i class="fas fa-edit"></i></button>
+                                        <button class="p-2 text-gray-400 hover:text-green-600 hover:bg-green-50 rounded-lg transition" title="Share on WhatsApp"><i class="fab fa-whatsapp"></i></button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Property 2 -->
+                            <div class="p-6 hover:bg-gray-50 transition group">
+                                <div class="flex gap-4">
+                                    <div class="relative">
+                                        <img src="https://images.unsplash.com/photo-1502672260266-1c1ef2d93688?w=150&h=150&fit=crop" class="w-24 h-24 rounded-xl object-cover" alt="Property">
+                                        <span class="absolute top-2 left-2 bg-amber-500 text-white text-xs font-bold px-2 py-1 rounded-lg">PENDING</span>
+                                    </div>
+                                    <div class="flex-1">
+                                        <div class="flex items-start justify-between mb-1">
+                                            <h4 class="font-semibold text-gray-800 group-hover:text-indigo-600 transition">Studio Apartment</h4>
+                                            <span class="text-lg font-bold text-indigo-600">R6,800<span class="text-sm font-normal text-gray-400">/mo</span></span>
+                                        </div>
+                                        <p class="text-sm text-gray-500 mb-3"><i class="fas fa-map-marker-alt mr-1"></i> Sunnyside, Pretoria</p>
+                                        
+                                        <div class="flex items-center gap-4 text-sm">
+                                            <span class="flex items-center gap-1 text-gray-600"><i class="fas fa-bed text-gray-400"></i> 1</span>
+                                            <span class="flex items-center gap-1 text-gray-600"><i class="fas fa-bath text-gray-400"></i> 1</span>
+                                            <span class="text-gray-300">|</span>
+                                            <span class="status-badge status-pending">Awaiting verification</span>
+                                        </div>
+                                    </div>
+                                    <div class="flex flex-col gap-2">
+                                        <button class="p-2 text-gray-400 hover:text-indigo-600 hover:bg-indigo-50 rounded-lg transition" title="Edit listing"><i class="fas fa-edit"></i></button>
+                                        <button class="p-2 text-gray-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition" title="Delete listing"><i class="fas fa-trash"></i></button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Property 3 -->
+                            <div class="p-6 hover:bg-gray-50 transition group">
+                                <div class="flex gap-4">
+                                    <div class="relative">
+                                        <img src="https://images.unsplash.com/photo-1493809842364-78817add7ffb?w=150&h=150&fit=crop" class="w-24 h-24 rounded-xl object-cover" alt="Property">
+                                        <span class="absolute top-2 left-2 bg-indigo-500 text-white text-xs font-bold px-2 py-1 rounded-lg">VETTING</span>
+                                    </div>
+                                    <div class="flex-1">
+                                        <div class="flex items-start justify-between mb-1">
+                                            <h4 class="font-semibold text-gray-800 group-hover:text-indigo-600 transition">3-Bed Family Home</h4>
+                                            <span class="text-lg font-bold text-indigo-600">R18,000<span class="text-sm font-normal text-gray-400">/mo</span></span>
+                                        </div>
+                                        <p class="text-sm text-gray-500 mb-3"><i class="fas fa-map-marker-alt mr-1"></i> Centurion, Pretoria</p>
+                                        
+                                        <div class="flex items-center gap-4 text-sm">
+                                            <span class="flex items-center gap-1 text-gray-600"><i class="fas fa-bed text-gray-400"></i> 3</span>
+                                            <span class="flex items-center gap-1 text-gray-600"><i class="fas fa-bath text-gray-400"></i> 2</span>
+                                            <span class="flex items-center gap-1 text-gray-600"><i class="fas fa-car text-gray-400"></i> 2</span>
+                                            <span class="text-gray-300">|</span>
+                                            <span class="status-badge status-vetting">2 applicants vetting</span>
+                                        </div>
+                                    </div>
+                                    <div class="flex flex-col gap-2">
+                                        <button class="p-2 text-gray-400 hover:text-indigo-600 hover:bg-indigo-50 rounded-lg transition" title="Edit listing"><i class="fas fa-edit"></i></button>
+                                        <button class="p-2 text-gray-400 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition" title="Approve for vetting"><i class="fas fa-user-check"></i></button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Vetting Queue Preview -->
+                    <div class="bg-white rounded-2xl border border-gray-200 overflow-hidden transition-colors duration-300">
+                        <div class="p-6 border-b border-gray-100 flex items-center justify-between bg-amber-50/50">
+                            <div class="flex items-center gap-3">
+                                <div class="w-10 h-10 bg-amber-100 rounded-xl flex items-center justify-center text-amber-600">
+                                    <i class="fas fa-clipboard-check"></i>
+                                </div>
+                                <div>
+                                    <h3 class="text-lg font-bold text-gray-800">Vetting Queue</h3>
+                                    <p class="text-sm text-gray-500">AI-powered verification in progress</p>
+                                </div>
+                            </div>
+                            <button class="text-amber-600 text-sm font-semibold hover:bg-amber-50 px-3 py-1 rounded-lg transition" title="See all pending applications">View All 5 →</button>
+                        </div>
+
+                        <div class="p-6 space-y-4">
+                            <!-- Vetting Item 1 -->
+                            <div class="bg-gray-50 rounded-xl p-4 border border-gray-200 transition-colors duration-300">
+                                <div class="flex items-center justify-between mb-3">
+                                    <div class="flex items-center gap-3">
+                                        <img src="https://i.pravatar.cc/150?img=11" class="w-10 h-10 rounded-full" alt="Tenant">
+                                        <div>
+                                            <p class="font-semibold text-gray-800">Thabo Mokoena</p>
+                                            <p class="text-xs text-gray-500">Applied for: 3-Bed Family Home, Centurion</p>
+                                        </div>
+                                    </div>
+                                    <span class="status-badge bg-blue-100 text-blue-700">In Progress</span>
+                                </div>
+                                
+                                <div class="grid grid-cols-4 gap-3 mb-3">
+                                    <div class="bg-white rounded-lg p-2 text-center border border-gray-200 transition-colors duration-300">
+                                        <i class="fas fa-id-card text-green-500 mb-1"></i>
+                                        <p class="text-xs font-semibold text-gray-700">ID Verified</p>
+                                        <p class="text-[10px] text-gray-400">Home Affairs API</p>
+                                    </div>
+                                    <div class="bg-white rounded-lg p-2 text-center border border-gray-200 transition-colors duration-300">
+                                        <i class="fas fa-university text-green-500 mb-1"></i>
+                                        <p class="text-xs font-semibold text-gray-700">Bank Link</p>
+                                        <p class="text-[10px] text-gray-400">FNB Confirmed</p>
+                                    </div>
+                                    <div class="bg-white rounded-lg p-2 text-center border border-gray-200 transition-colors duration-300">
+                                        <i class="fas fa-file-invoice text-amber-500 mb-1"></i>
+                                        <p class="text-xs font-semibold text-gray-700">Payslip</p>
+                                        <p class="text-[10px] text-gray-400">AI Reviewing</p>
+                                    </div>
+                                    <div class="bg-white rounded-lg p-2 text-center border border-gray-200 transition-colors duration-300">
+                                        <i class="fas fa-phone text-gray-400 mb-1"></i>
+                                        <p class="text-xs font-semibold text-gray-700">Reference</p>
+                                        <p class="text-[10px] text-gray-400">Pending</p>
+                                    </div>
+                                </div>
+
+                                <div class="flex gap-2">
+                                    <button class="flex-1 bg-indigo-600 text-white py-2 rounded-lg text-sm font-semibold hover:bg-indigo-700 transition flex items-center justify-center gap-2" title="Review full vetting report">
+                        <i class="fas fa-file-pdf"></i> View Full Report
+                    </button>
+                                    <button class="px-4 border border-gray-300 rounded-lg text-sm font-semibold text-gray-600 hover:bg-gray-100 transition flex items-center gap-1" title="Request additional information">
+                        <i class="fas fa-envelope"></i> Request More Info
+                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Analytics Chart -->
+                    <div class="bg-white rounded-2xl border border-gray-200 p-6 transition-colors duration-300">
+                        <div class="flex items-center justify-between mb-6">
+                            <div>
+                                <h3 class="text-lg font-bold text-gray-800">Performance Analytics</h3>
+                                <p class="text-sm text-gray-500">Listing views vs. inquiries over time</p>
+                            </div>
+                            <select class="border border-gray-200 rounded-lg px-3 py-2 text-sm text-gray-600 bg-white">
+                                <option>Last 7 days</option>
+                                <option>Last 30 days</option>
+                                <option>Last 3 months</option>
+                            </select>
+                        </div>
+                        <canvas id="performanceChart" height="100"></canvas>
+                    </div>
+                </div>
+
+
+                <!-- ========== RIGHT COLUMN: WHATSAPP & QUICK ACTIONS ========== -->
+                <div class="space-y-8">
+                    
+                    <!-- *** WHATSAPP HUB *** -->
+                    <div class="bg-white rounded-2xl border border-gray-200 overflow-hidden transition-colors duration-300">
+                        <!-- WhatsApp Header -->
+                        <div class="whatsapp-green p-4 text-white">
+                            <div class="flex items-center justify-between">
+                                <div class="flex items-center gap-3">
+                                    <i class="fab fa-whatsapp text-2xl"></i>
+                                    <div>
+                                        <h3 class="font-bold">WhatsApp Hub</h3>
+                                        <p class="text-xs opacity-90">3 unread conversations</p>
+                                    </div>
+                                </div>
+                                <span class="bg-white/20 px-2 py-1 rounded-lg text-xs">Live</span>
+                            </div>
+                        </div>
+
+                        <div class="divide-y divide-gray-100 max-h-96 overflow-y-auto">
+                            <div class="p-4 hover:bg-gray-50 cursor-pointer transition bg-indigo-50/50 border-l-4 border-indigo-600">
+                                <div class="flex items-start gap-3">
+                                    <div class="relative">
+                                        <img src="https://i.pravatar.cc/150?img=3" class="w-10 h-10 rounded-full">
+                                        <span class="absolute -bottom-1 -right-1 w-3 h-3 bg-green-500 border-2 border-white rounded-full"></span>
+                                    </div>
+                                    <div class="flex-1 min-w-0">
+                                        <div class="flex items-center justify-between mb-1">
+                                            <p class="font-semibold text-gray-800 text-sm">John M.</p>
+                                            <span class="text-xs text-gray-400">2m ago</span>
+                                        </div>
+                                        <p class="text-xs text-gray-600 truncate">Hi, is the Hatfield apartment still available? I can view today...</p>
+                                        <span class="inline-block mt-1 bg-indigo-100 text-indigo-700 text-[10px] px-2 py-0.5 rounded-full">New inquiry</span>
+                                    </div>
+                                    <span class="w-5 h-5 bg-indigo-600 text-white rounded-full flex items-center justify-center text-xs font-bold">1</span>
+                                </div>
+                            </div>
+
+                            <div class="p-4 hover:bg-gray-50 cursor-pointer transition">
+                                <div class="flex items-start gap-3">
+                                    <img src="https://i.pravatar.cc/150?img=8" class="w-10 h-10 rounded-full">
+                                    <div class="flex-1 min-w-0">
+                                        <div class="flex items-center justify-between mb-1">
+                                            <p class="font-semibold text-gray-800 text-sm">Sarah K.</p>
+                                            <span class="text-xs text-gray-400">1h ago</span>
+                                        </div>
+                                        <p class="text-xs text-gray-600 truncate">I've uploaded my payslip and bank statement. Please let me know...</p>
+                                        <span class="inline-block mt-1 bg-amber-100 text-amber-700 text-[10px] px-2 py-0.5 rounded-full">Document received</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="p-4 hover:bg-gray-50 cursor-pointer transition">
+                                <div class="flex items-start gap-3">
+                                    <img src="https://i.pravatar.cc/150?img=12" class="w-10 h-10 rounded-full">
+                                    <div class="flex-1 min-w-0">
+                                        <div class="flex items-center justify-between mb-1">
+                                            <p class="font-semibold text-gray-800 text-sm">Michael B.</p>
+                                            <span class="text-xs text-gray-400">3h ago</span>
+                                        </div>
+                                        <p class="text-xs text-gray-600 truncate">When can I move in? My lease ends next week.</p>
+                                        <span class="inline-block mt-1 bg-green-100 text-green-700 text-[10px] px-2 py-0.5 rounded-full">Ready to lease</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="p-4 border-t border-gray-100\">
+                            <button class=\"w-full py-2 bg-green-50 border border-green-200 rounded-lg text-sm font-semibold text-green-600 hover:bg-green-100 transition flex items-center justify-center gap-2\" title=\"Open WhatsApp Business for messaging\">
+                                <i class=\"fab fa-whatsapp\"></i> Open WhatsApp Business
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Quick Stats -->
+                    <div class="bg-gradient-to-br from-indigo-600 to-purple-600 rounded-2xl p-6 text-white">
+                        <h3 class="font-bold mb-4">This Month's Revenue</h3>
+                        <p class="text-4xl font-bold mb-2">R847,500</p>
+                        <div class="flex items-center gap-2 text-sm text-indigo-200 mb-6">
+                            <i class="fas fa-arrow-up"></i>
+                            <span>+23% from last month</span>
+                        </div>
+                        
+                        <div class="space-y-3">
+                            <div class="flex justify-between text-sm">
+                                <span class="text-indigo-200">Commission (5%)</span>
+                                <span class="font-semibold">R42,375</span>
+                            </div>
+                            <div class="flex justify-between text-sm">
+                                <span class="text-indigo-200">Rent Guarantee</span>
+                                <span class="font-semibold">R21,188</span>
+                            </div>
+                            <div class="flex justify-between text-sm">
+                                <span class="text-indigo-200">Premium Listings</span>
+                                <span class="font-semibold">R8,950</span>
+                            </div>
+                        </div>
+
+                        <button class="w-full mt-6 py-3 bg-white text-indigo-600 rounded-xl font-semibold hover:bg-indigo-50 transition flex items-center justify-center gap-2">
+                            <i class="fas fa-download"></i> Download Report
+                        </button>
+                    </div>
+
+                    <!-- Rent Guarantee Status -->
+                    <div class="bg-white rounded-2xl border border-gray-200 p-6 transition-colors duration-300">
+                        <div class="flex items-center gap-3 mb-4">
+                            <div class="w-10 h-10 bg-green-100 rounded-xl flex items-center justify-center text-green-600">
+                                <i class="fas fa-shield-alt"></i>
+                            </div>
+                            <div>
+                                <h3 class="font-bold text-gray-800">Rent Guarantee</h3>
+                                <p class="text-xs text-gray-500">Protected tenants</p>
+                            </div>
+                        </div>
+
+                        <div class="space-y-4">
+                            <div class="flex items-center justify-between p-3 bg-green-50 rounded-xl border border-green-100 transition-colors duration-300">
+                                <div class="flex items-center gap-3">
+                                    <i class="fas fa-check-circle text-green-600"></i>
+                                    <div>
+                                        <p class="text-sm font-semibold text-gray-800">Active Policies</p>
+                                        <p class="text-xs text-gray-500">142 tenants covered</p>
+                                    </div>
+                                </div>
+                                <span class="text-green-600 font-bold">R1.2M</span>
+                            </div>
+
+                            <div class="flex items-center justify-between p-3 bg-gray-50 rounded-xl border border-gray-200 transition-colors duration-300">
+                                <div class="flex items-center gap-3">
+                                    <i class="fas fa-clock text-amber-600"></i>
+                                    <div>
+                                        <p class="text-sm font-semibold text-gray-800">Pending Claims</p>
+                                        <p class="text-xs text-gray-500">2 under review</p>
+                                    </div>
+                                </div>
+                                <span class="text-amber-600 font-bold">R24K</span>
+                            </div>
+
+                            <div class="flex items-center justify-between p-3 bg-red-50 rounded-xl border border-red-100 transition-colors duration-300">
+                                <div class="flex items-center gap-3">
+                                    <i class="fas fa-exclamation-triangle text-red-600"></i>
+                                    <div>
+                                        <p class="text-sm font-semibold text-gray-800">Risk Alerts</p>
+                                        <p class="text-xs text-gray-500">3 tenants flagged</p>
+                                    </div>
+                                </div>
+                                <button class="text-xs bg-red-600 text-white px-3 py-1 rounded-lg hover:bg-red-700 transition flex items-center gap-1" title="Review risk alert details">
+                        <i class="fas fa-exclamation-circle"></i> Review
+                    </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- AI Assistant -->
+                    <div class="bg-gray-900 rounded-2xl p-6 text-white relative overflow-hidden transition-colors duration-300">
+                        <div class="absolute top-0 right-0 w-32 h-32 bg-indigo-500 rounded-full blur-3xl opacity-20"></div>
+                        <div class="relative z-10">
+                            <div class="flex items-center gap-3 mb-4">
+                                <div class="w-10 h-10 bg-gradient-to-br from-indigo-500 to-purple-500 rounded-xl flex items-center justify-center">
+                                    <i class="fas fa-robot"></i>
+                                </div>
+                                <div>
+                                    <h3 class="font-bold">HousingAI</h3>
+                                    <p class="text-xs text-gray-400">Your virtual assistant</p>
+                                </div>
+                            </div>
+                            
+                            <div class="space-y-2 mb-4">
+                                <button class="w-full text-left p-3 bg-gray-800 rounded-xl text-sm hover:bg-gray-700 transition flex items-center gap-2" title="Use AI to generate property description">
+                                    <i class="fas fa-magic text-indigo-400"></i>
+                                    Generate Listing Description
+                                </button>
+                                <button class="w-full text-left p-3 bg-gray-800 rounded-xl text-sm hover:bg-gray-700 transition flex items-center gap-2" title="Calculate property rental yield">
+                                    <i class="fas fa-calculator text-indigo-400"></i>
+                                    Calculate Rental Yield
+                                </button>
+                                <button class="w-full text-left p-3 bg-gray-800 rounded-xl text-sm hover:bg-gray-700 transition flex items-center gap-2" title="Create a new lease agreement">
+                                    <i class="fas fa-file-alt text-indigo-400"></i>
+                                    Draft Lease Agreement
+                                </button>
+                            </div>
+
+                            <div class="flex gap-2">
+                                <input type="text" placeholder="Ask anything..." class="flex-1 bg-gray-800 border border-gray-700 rounded-lg px-3 py-2 text-sm text-white placeholder-gray-500 focus:outline-none focus:border-indigo-500">
+                                <button class="bg-indigo-600 text-white px-4 py-2 rounded-lg hover:bg-indigo-700 transition" title="Send message to AI Assistant">
+                                    <i class="fas fa-paper-plane"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Upcoming Tasks -->
+                    <div class="bg-white rounded-2xl border border-gray-200 p-6 transition-colors duration-300">
+                        <h3 class="font-bold text-gray-800 mb-4">Upcoming Tasks</h3>
+                        <div class="space-y-3">
+                            <div class="flex items-center gap-3 p-3 border border-red-200 bg-red-50 rounded-xl transition-colors duration-300">
+                                <div class="w-8 h-8 bg-red-100 rounded-lg flex items-center justify-center text-red-600 text-xs font-bold">TODAY</div>
+                                <div class="flex-1">
+                                    <p class="text-sm font-semibold text-gray-800">Lease renewal: 15 Main St</p>
+                                    <p class="text-xs text-gray-500">Tenant: J. Smith</p>
+                                </div>
+                                <i class="fas fa-exclamation-circle text-red-500"></i>
+                            </div>
+                            
+                            <div class="flex items-center gap-3 p-3 border border-gray-200 rounded-xl transition-colors duration-300">
+                                <div class="w-8 h-8 bg-gray-100 rounded-lg flex items-center justify-center text-gray-600 text-xs font-bold">MAR 18</div>
+                                <div class="flex-1">
+                                    <p class="text-sm font-semibold text-gray-800">Property inspection</p>
+                                    <p class="text-xs text-gray-500">4 Properties scheduled</p>
+                                </div>
+                            </div>
+
+                            <div class="flex items-center gap-3 p-3 border border-gray-200 rounded-xl transition-colors duration-300">
+                                <div class="w-8 h-8 bg-gray-100 rounded-lg flex items-center justify-center text-gray-600 text-xs font-bold">MAR 20</div>
+                                <div class="flex-1">
+                                    <p class="text-sm font-semibold text-gray-800">Rent collection day</p>
+                                    <p class="text-xs text-gray-500">Auto-debit scheduled</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+        </main>
+    </div>
+
+    <!-- Properties Modal -->
+    <div id="propertiesModal" class="fixed inset-0 z-[60] hidden">
+        <div class="modal-overlay absolute inset-0" onclick="closePropertiesModal()"></div>
+        <div class="absolute inset-4 md:inset-10 bg-white rounded-3xl shadow-2xl overflow-hidden flex flex-col fade-in transition-colors duration-300">
+            
+            <!-- Modal Header -->
+            <div class="p-6 border-b border-gray-200 flex items-center justify-between bg-gradient-to-r from-green-600 to-emerald-600 text-white">
+                <div class="flex items-center gap-4">
+                    <div class="w-12 h-12 bg-white/20 rounded-xl flex items-center justify-center">
+                        <i class="fas fa-building text-2xl"></i>
+                    </div>
+                    <div>
+                        <h2 class="text-2xl font-bold">Property Management</h2>
+                        <p class="text-green-200">847 properties across 4 regions</p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-4">
+                    <div class="relative">
+                        <input type="text" placeholder="Search properties..." class="pl-10 pr-4 py-2 rounded-xl bg-white/20 border border-white/30 text-white placeholder-green-200 focus:outline-none focus:bg-white/30 w-64">
+                        <i class="fas fa-search absolute left-3 top-1/2 -translate-y-1/2 text-green-200"></i>
+                    </div>
+                    <button onclick="closePropertiesModal()" class="w-10 h-10 bg-white/20 rounded-xl flex items-center justify-center hover:bg-white/30 transition" title="Close this modal">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Modal Content -->
+            <div class="flex-1 overflow-hidden flex">
+                
+                <!-- Sidebar Filters -->
+                <div class="w-64 border-r border-gray-200 p-6 overflow-y-auto">
+                    <button class="w-full mb-6 bg-green-600 text-white py-3 rounded-xl font-semibold hover:bg-green-700 transition flex items-center justify-center gap-2" title="Create a new property listing">
+                        <i class="fas fa-plus"></i> Add Property
+                    </button>
+
+                    <div class="space-y-6">
+                        <div>
+                            <h4 class="font-semibold text-gray-800 mb-3">Status</h4>
+                            <div class="space-y-2">
+                                <label class="flex items-center gap-2 cursor-pointer">
+                                    <input type="checkbox" checked class="rounded text-green-600">
+                                    <span class="text-sm text-gray-600">Live (623)</span>
+                                </label>
+                                <label class="flex items-center gap-2 cursor-pointer">
+                                    <input type="checkbox" checked class="rounded text-green-600">
+                                    <span class="text-sm text-gray-600">Occupied (156)</span>
+                                </label>
+                                <label class="flex items-center gap-2 cursor-pointer">
+                                    <input type="checkbox" class="rounded text-green-600">
+                                    <span class="text-sm text-gray-600">Pending (45)</span>
+                                </label>
+                                <label class="flex items-center gap-2 cursor-pointer">
+                                    <input type="checkbox" class="rounded text-green-600">
+                                    <span class="text-sm text-gray-600">Draft (23)</span>
+                                </label>
+                            </div>
+                        </div>
+
+                        <div>
+                            <h4 class="font-semibold text-gray-800 mb-3">Property Type</h4>
+                            <div class="space-y-2">
+                                <label class="flex items-center gap-2 cursor-pointer">
+                                    <input type="checkbox" checked class="rounded text-green-600">
+                                    <span class="text-sm text-gray-600">Apartments (412)</span>
+                                </label>
+                                <label class="flex items-center gap-2 cursor-pointer">
+                                    <input type="checkbox" checked class="rounded text-green-600">
+                                    <span class="text-sm text-gray-600">Houses (298)</span>
+                                </label>
+                                <label class="flex items-center gap-2 cursor-pointer">
+                                    <input type="checkbox" class="rounded text-green-600">
+                                    <span class="text-sm text-gray-600">Townhouses (89)</span>
+                                </label>
+                                <label class="flex items-center gap-2 cursor-pointer">
+                                    <input type="checkbox" class="rounded text-green-600">
+                                    <span class="text-sm text-gray-600">Commercial (48)</span>
+                                </label>
+                            </div>
+                        </div>
+
+                        <div>
+                            <h4 class="font-semibold text-gray-800 mb-3">Price Range</h4>
+                            <div class="space-y-2">
+                                <label class="flex items-center gap-2 cursor-pointer">
+                                    <input type="checkbox" checked class="rounded text-green-600">
+                                    <span class="text-sm text-gray-600">R0 - R5,000 (123)</span>
+                                </label>
+                                <label class="flex items-center gap-2 cursor-pointer">
+                                    <input type="checkbox" checked class="rounded text-green-600">
+                                    <span class="text-sm text-gray-600">R5,000 - R10,000 (298)</span>
+                                </label>
+                                <label class="flex items-center gap-2 cursor-pointer">
+                                    <input type="checkbox" checked class="rounded text-green-600">
+                                    <span class="text-sm text-gray-600">R10,000 - R20,000 (312)</span>
+                                </label>
+                                <label class="flex items-center gap-2 cursor-pointer">
+                                    <input type="checkbox" class="rounded text-green-600">
+                                    <span class="text-sm text-gray-600">R20,000+ (114)</span>
+                                </label>
+                            </div>
+                        </div>
+
+                        <div>
+                            <h4 class="font-semibold text-gray-800 mb-3">Region</h4>
+                            <select class="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm">
+                                <option>All Regions</option>
+                                <option>Pretoria (456)</option>
+                                <option>Cape Town (234)</option>
+                                <option>Johannesburg (157)</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Property List -->
+                <div class="flex-1 overflow-y-auto p-6">
+                    
+                    <!-- Stats Bar -->
+                    <div class="grid grid-cols-4 gap-4 mb-6">
+                        <div class="bg-green-50 rounded-xl p-4 border border-green-100">
+                            <p class="text-2xl font-bold text-green-600">94%</p>
+                            <p class="text-xs text-gray-600">Occupancy Rate</p>
+                        </div>
+                        <div class="bg-blue-50 rounded-xl p-4 border border-blue-100">
+                            <p class="text-2xl font-bold text-blue-600">8.2 days</p>
+                            <p class="text-xs text-gray-600">Avg. Time to Lease</p>
+                        </div>
+                        <div class="bg-purple-50 rounded-xl p-4 border border-purple-100">
+                            <p class="text-2xl font-bold text-purple-600">R14.2M</p>
+                            <p class="text-xs text-gray-600">Total Portfolio Value</p>
+                        </div>
+                        <div class="bg-amber-50 rounded-xl p-4 border border-amber-100">
+                            <p class="text-2xl font-bold text-amber-600">45</p>
+                            <p class="text-xs text-gray-600">Inquiries Today</p>
+                        </div>
+                    </div>
+
+                    <!-- Property Cards -->
+                    <div class="space-y-4">
+                        
+                        <!-- Property 1 - Live with High Interest -->
+                        <div class="bg-white border border-gray-200 rounded-2xl p-6 hover:shadow-lg transition group">
+                            <div class="flex gap-6">
+                                <div class="relative w-48 h-32 flex-shrink-0">
+                                    <img src="https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?w=400&h=300&fit=crop" class="w-full h-full rounded-xl object-cover" alt="Property">
+                                    <span class="absolute top-2 left-2 bg-green-500 text-white text-xs font-bold px-3 py-1 rounded-lg">LIVE</span>
+                                    <span class="absolute top-2 right-2 bg-red-500 text-white text-xs font-bold px-2 py-1 rounded-lg"><i class="fas fa-fire mr-1"></i>Trending</span>
+                                </div>
+                                <div class="flex-1">
+                                    <div class="flex items-start justify-between mb-2">
+                                        <div>
+                                            <h3 class="font-bold text-lg text-gray-800 mb-1">Modern 2-Bed Apartment with Garden</h3>
+                                            <p class="text-sm text-gray-500"><i class="fas fa-map-marker-alt mr-1"></i> 245 Hatfield Street, Hatfield, Pretoria</p>
+                                        </div>
+                                        <div class="text-right">
+                                            <p class="text-2xl font-bold text-green-600">R12,500<span class="text-sm font-normal text-gray-400">/mo</span></p>
+                                            <p class="text-xs text-gray-500">Available Now</p>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="flex items-center gap-6 mb-4">
+                                        <span class="flex items-center gap-2 text-sm text-gray-600"><i class="fas fa-bed text-gray-400"></i> 2 Bedrooms</span>
+                                        <span class="flex items-center gap-2 text-sm text-gray-600"><i class="fas fa-bath text-gray-400"></i> 2 Bathrooms</span>
+                                        <span class="flex items-center gap-2 text-sm text-gray-600"><i class="fas fa-car text-gray-400"></i> 1 Parking</span>
+                                        <span class="flex items-center gap-2 text-sm text-gray-600"><i class="fas fa-ruler-combined text-gray-400"></i> 85 m²</span>
+                                    </div>
+
+                                    <div class="flex items-center justify-between">
+                                        <div class="flex items-center gap-4">
+                                            <span class="flex items-center gap-1 text-sm text-green-600 font-medium"><i class="fas fa-eye"></i> 1,234 views</span>
+                                            <span class="flex items-center gap-1 text-sm text-indigo-600 font-medium"><i class="fas fa-envelope"></i> 18 inquiries</span>
+                                            <span class="flex items-center gap-1 text-sm text-amber-600 font-medium"><i class="fas fa-calendar-check"></i> 4 viewings scheduled</span>
+                                        </div>
+                                        <div class="flex gap-2">
+                                            <button class="px-4 py-2 bg-indigo-50 text-indigo-600 rounded-lg text-sm font-semibold hover:bg-indigo-100 transition flex items-center gap-1" title="Edit property details">
+                        <i class="fas fa-edit"></i> Edit Listing
+                    </button>
+                                            <button class="px-4 py-2 bg-green-50 text-green-600 rounded-lg text-sm font-semibold hover:bg-green-100 transition flex items-center gap-1" title="Share listing on WhatsApp">
+                        <i class="fab fa-whatsapp"></i>Share
+                    </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Performance Bar -->
+                            <div class="mt-4 pt-4 border-t border-gray-100">
+                                <div class="flex items-center justify-between mb-2">
+                                    <p class="text-xs font-semibold text-gray-500">LISTING PERFORMANCE (LAST 7 DAYS)</p>
+                                    <span class="text-xs text-green-600 font-semibold">+45% above average</span>
+                                </div>
+                                <div class="flex items-end gap-1 h-12">
+                                    <div class="flex-1 bg-indigo-100 rounded-t" style="height: 40%"></div>
+                                    <div class="flex-1 bg-indigo-100 rounded-t" style="height: 55%"></div>
+                                    <div class="flex-1 bg-indigo-100 rounded-t" style="height: 45%"></div>
+                                    <div class="flex-1 bg-indigo-100 rounded-t" style="height: 70%"></div>
+                                    <div class="flex-1 bg-indigo-100 rounded-t" style="height: 85%"></div>
+                                    <div class="flex-1 bg-indigo-200 rounded-t" style="height: 100%"></div>
+                                    <div class="flex-1 bg-indigo-100 rounded-t" style="height: 60%"></div>
+                                </div>
+                                <div class="flex justify-between text-xs text-gray-400 mt-1">
+                                    <span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Property 2 - Occupied -->
+                        <div class="bg-white border border-gray-200 rounded-2xl p-6 hover:shadow-lg transition group opacity-90">
+                            <div class="flex gap-6">
+                                <div class="relative w-48 h-32 flex-shrink-0">
+                                    <img src="https://images.unsplash.com/photo-1502672260266-1c1ef2d93688?w=400&h=300&fit=crop" class="w-full h-full rounded-xl object-cover" alt="Property">
+                                    <span class="absolute top-2 left-2 bg-gray-700 text-white text-xs font-bold px-3 py-1 rounded-lg">OCCUPIED</span>
+                                    <div class="absolute inset-0 bg-black/20 rounded-xl"></div>
+                                </div>
+                                <div class="flex-1">
+                                    <div class="flex items-start justify-between mb-2">
+                                        <div>
+                                            <h3 class="font-bold text-lg text-gray-800 mb-1">Luxury Studio Apartment</h3>
+                                            <p class="text-sm text-gray-500"><i class="fas fa-map-marker-alt mr-1"></i> 78 Sunnyside Drive, Sunnyside, Pretoria</p>
+                                        </div>
+                                        <div class="text-right">
+                                            <p class="text-2xl font-bold text-gray-600">R6,800<span class="text-sm font-normal text-gray-400">/mo</span></p>
+                                            <p class="text-xs text-gray-500">Leased until Aug 2026</p>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="flex items-center gap-6 mb-4">
+                                        <span class="flex items-center gap-2 text-sm text-gray-600"><i class="fas fa-bed text-gray-400"></i> 1 Bedroom</span>
+                                        <span class="flex items-center gap-2 text-sm text-gray-600"><i class="fas fa-bath text-gray-400"></i> 1 Bathroom</span>
+                                        <span class="flex items-center gap-2 text-sm text-gray-600"><i class="fas fa-user text-gray-400"></i> Tenant: L. van der Merwe</span>
+                                    </div>
+
+                                    <div class="flex items-center justify-between">
+                                        <div class="flex items-center gap-4">
+                                            <span class="flex items-center gap-1 text-sm text-green-600 font-medium"><i class="fas fa-check-circle"></i> Rent paid on time</span>
+                                            <span class="flex items-center gap-1 text-sm text-purple-600 font-medium"><i class="fas fa-shield-alt"></i> Guaranteed</span>
+                                        </div>
+                                        <div class="flex gap-2">
+                                            <button class="px-4 py-2 bg-gray-50 text-gray-600 rounded-lg text-sm font-semibold hover:bg-gray-100 transition flex items-center gap-1" title="View lease agreement">
+                        <i class="fas fa-file-contract"></i> View Lease
+                    </button>
+                                            <button class="px-4 py-2 bg-indigo-50 text-indigo-600 rounded-lg text-sm font-semibold hover:bg-indigo-100 transition flex items-center gap-1" title="Manage tenant details">
+                        <i class="fas fa-user-cog"></i> Manage Tenant
+                    </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Property 3 - Pending Verification -->
+                        <div class="bg-white border border-amber-200 rounded-2xl p-6 hover:shadow-lg transition group">
+                            <div class="flex gap-6">
+                                <div class="relative w-48 h-32 flex-shrink-0">
+                                    <img src="https://images.unsplash.com/photo-1493809842364-78817add7ffb?w=400&h=300&fit=crop" class="w-full h-full rounded-xl object-cover" alt="Property">
+                                    <span class="absolute top-2 left-2 bg-amber-500 text-white text-xs font-bold px-3 py-1 rounded-lg">PENDING</span>
+                                </div>
+                                <div class="flex-1">
+                                    <div class="flex items-start justify-between mb-2">
+                                        <div>
+                                            <h3 class="font-bold text-lg text-gray-800 mb-1">3-Bedroom Family Home with Pool</h3>
+                                            <p class="text-sm text-gray-500"><i class="fas fa-map-marker-alt mr-1"></i> 12 Oak Avenue, Centurion, Pretoria</p>
+                                        </div>
+                                        <div class="text-right">
+                                            <p class="text-2xl font-bold text-amber-600">R18,000<span class="text-sm font-normal text-gray-400">/mo</span></p>
+                                            <p class="text-xs text-gray-500">Awaiting verification</p>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="flex items-center gap-6 mb-4">
+                                        <span class="flex items-center gap-2 text-sm text-gray-600"><i class="fas fa-bed text-gray-400"></i> 3 Bedrooms</span>
+                                        <span class="flex items-center gap-2 text-sm text-gray-600"><i class="fas fa-bath text-gray-400"></i> 2 Bathrooms</span>
+                                        <span class="flex items-center gap-2 text-sm text-gray-600"><i class="fas fa-swimming-pool text-gray-400"></i> Pool</span>
+                                    </div>
+
+                                    <!-- Verification Steps -->
+                                    <div class="bg-amber-50 rounded-xl p-4 mb-4">
+                                        <div class="flex items-center justify-between mb-3">
+                                            <p class="text-sm font-semibold text-amber-800">Verification Progress</p>
+                                            <span class="text-xs text-amber-600">2 of 4 complete</span>
+                                        </div>
+                                        <div class="flex items-center gap-2">
+                                            <div class="flex-1 flex items-center gap-2">
+                                                <div class="w-8 h-8 rounded-full bg-green-500 text-white flex items-center justify-center text-xs"><i class="fas fa-check"></i></div>
+                                                <span class="text-xs text-gray-600">Ownership</span>
+                                            </div>
+                                            <div class="w-8 h-0.5 bg-green-300"></div>
+                                            <div class="flex-1 flex items-center gap-2">
+                                                <div class="w-8 h-8 rounded-full bg-green-500 text-white flex items-center justify-center text-xs"><i class="fas fa-check"></i></div>
+                                                <span class="text-xs text-gray-600">Photos</span>
+                                            </div>
+                                            <div class="w-8 h-0.5 bg-amber-300"></div>
+                                            <div class="flex-1 flex items-center gap-2">
+                                                <div class="w-8 h-8 rounded-full bg-amber-500 text-white flex items-center justify-center text-xs"><i class="fas fa-clock"></i></div>
+                                                <span class="text-xs text-gray-600">Inspection</span>
+                                            </div>
+                                            <div class="w-8 h-0.5 bg-gray-300"></div>
+                                            <div class="flex-1 flex items-center gap-2">
+                                                <div class="w-8 h-8 rounded-full bg-gray-300 text-white flex items-center justify-center text-xs"><i class="fas fa-hourglass"></i></div>
+                                                <span class="text-xs text-gray-400">Live</span>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div class="flex items-center justify-between">
+                                        <p class="text-sm text-amber-600"><i class="fas fa-exclamation-circle mr-1"></i> Physical inspection scheduled for tomorrow, 10:00 AM</p>
+                                        <div class="flex gap-2">
+                                            <button class="px-4 py-2 bg-amber-50 text-amber-600 rounded-lg text-sm font-semibold hover:bg-amber-100 transition flex items-center gap-1" title="Change inspection date">
+                        <i class="fas fa-calendar-alt"></i> Reschedule
+                    </button>
+                                            <button class="px-4 py-2 bg-green-600 text-white rounded-lg text-sm font-semibold hover:bg-green-700 transition flex items-center gap-1" title="Complete verification process">
+                        <i class="fas fa-check-circle"></i> Verify Now
+                    </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <!-- Pagination -->
+                    <div class="mt-6 flex items-center justify-between">
+                        <p class="text-sm text-gray-500">Showing 3 of 847 properties</p>
+                        <div class="flex gap-2">
+                            <button class="px-4 py-2 border border-gray-200 rounded-lg text-sm text-gray-600 hover:bg-gray-50 transition disabled:opacity-50" disabled title="Go to previous page">
+                        <i class="fas fa-chevron-left"></i> Previous
+                    </button>
+                            <button class="px-4 py-2 bg-green-600 text-white rounded-lg text-sm hover:bg-green-700 transition" title="Go to page 1">1</button>
+                            <button class="px-4 py-2 border border-gray-200 rounded-lg text-sm text-gray-600 hover:bg-gray-50 transition" title="Go to page 2">2</button>
+                            <button class="px-4 py-2 border border-gray-200 rounded-lg text-sm text-gray-600 hover:bg-gray-50 transition" title="Go to page 3">3</button>
+                            <span class="px-2 py-2 text-gray-400">...</span>
+                            <button class="px-4 py-2 border border-gray-200 rounded-lg text-sm text-gray-600 hover:bg-gray-50 transition" title="Go to page 283">283</button>
+                            <button class="px-4 py-2 border border-gray-200 rounded-lg text-sm text-gray-600 hover:bg-gray-50 transition" title="Go to next page">
+                        Next <i class="fas fa-chevron-right"></i>
+                    </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Vetting Queue Modal -->
+    <div id="vettingModal" class="fixed inset-0 z-[60] hidden">
+        <div class="modal-overlay absolute inset-0" onclick="closeVettingModal()"></div>
+        <div class="absolute inset-4 md:inset-10 bg-white rounded-3xl shadow-2xl overflow-hidden flex flex-col fade-in transition-colors duration-300">
+            
+            <!-- Modal Header -->
+            <div class="p-6 border-b border-gray-200 flex items-center justify-between bg-gradient-to-r from-amber-500 to-orange-500 text-white">
+                <div class="flex items-center gap-4">
+                    <div class="w-12 h-12 bg-white/20 rounded-xl flex items-center justify-center">
+                        <i class="fas fa-clipboard-check text-2xl"></i>
+                    </div>
+                    <div>
+                        <h2 class="text-2xl font-bold">Tenant Vetting Queue</h2>
+                        <p class="text-amber-100">AI-powered verification with bank-grade security</p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-4">
+                    <div class="bg-white/20 rounded-xl px-4 py-2">
+                        <span class="text-amber-100 text-sm">Avg. Processing Time:</span>
+                        <span class="font-bold ml-2">4.2 hours</span>
+                    </div>
+                    <button onclick="closeVettingModal()" class="w-10 h-10 bg-white/20 rounded-xl flex items-center justify-center hover:bg-white/30 transition" title="Close vetting queue">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Modal Content -->
+            <div class="flex-1 overflow-hidden flex">
+                
+                <!-- Sidebar Stats -->
+                <div class="w-72 border-r border-gray-200 p-6 overflow-y-auto bg-gray-50">
+                    
+                    <div class="space-y-4 mb-6">
+                        <div class="bg-white rounded-xl p-4 border border-gray-200">
+                            <div class="flex items-center justify-between mb-2">
+                                <span class="text-sm text-gray-600">In Queue</span>
+                                <span class="text-2xl font-bold text-amber-600">5</span>
+                            </div>
+                            <div class="w-full bg-gray-200 rounded-full h-2">
+                                <div class="bg-amber-500 h-2 rounded-full" style="width: 35%"></div>
+                            </div>
+                        </div>
+                        
+                        <div class="bg-white rounded-xl p-4 border border-gray-200">
+                            <div class="flex items-center justify-between mb-2">
+                                <span class="text-sm text-gray-600">Completed Today</span>
+                                <span class="text-2xl font-bold text-green-600">12</span>
+                            </div>
+                            <p class="text-xs text-gray-500">+3 vs yesterday</p>
+                        </div>
+
+                        <div class="bg-white rounded-xl p-4 border border-gray-200">
+                            <div class="flex items-center justify-between mb-2">
+                                <span class="text-sm text-gray-600">Pass Rate</span>
+                                <span class="text-2xl font-bold text-indigo-600">87%</span>
+                            </div>
+                            <p class="text-xs text-gray-500">Industry avg: 72%</p>
+                        </div>
+                    </div>
+
+                    <h4 class="font-semibold text-gray-800 mb-3">Verification Steps</h4>
+                    <div class="space-y-3">
+                        <div class="flex items-center gap-3 p-3 bg-white rounded-xl border border-gray-200">
+                            <div class="w-8 h-8 bg-green-100 rounded-lg flex items-center justify-center text-green-600">
+                                <i class="fas fa-id-card text-sm"></i>
+                            </div>
+                            <div class="flex-1">
+                                <p class="text-sm font-semibold text-gray-800">ID Verification</p>
+                                <p class="text-xs text-gray-500">Home Affairs API</p>
+                            </div>
+                            <i class="fas fa-check-circle text-green-500"></i>
+                        </div>
+
+                        <div class="flex items-center gap-3 p-3 bg-white rounded-xl border border-gray-200">
+                            <div class="w-8 h-8 bg-green-100 rounded-lg flex items-center justify-center text-green-600">
+                                <i class="fas fa-university text-sm"></i>
+                            </div>
+                            <div class="flex-1">
+                                <p class="text-sm font-semibold text-gray-800">Bank Verification</p>
+                                <p class="text-xs text-gray-500">Direct API link</p>
+                            </div>
+                            <i class="fas fa-check-circle text-green-500"></i>
+                        </div>
+
+                        <div class="flex items-center gap-3 p-3 bg-white rounded-xl border border-gray-200">
+                            <div class="w-8 h-8 bg-amber-100 rounded-lg flex items-center justify-center text-amber-600">
+                                <i class="fas fa-file-invoice text-sm"></i>
+                            </div>
+                            <div class="flex-1">
+                                <p class="text-sm font-semibold text-gray-800">Document Analysis</p>
+                                <p class="text-xs text-gray-500">AI Forensics</p>
+                            </div>
+                            <i class="fas fa-robot text-amber-500"></i>
+                        </div>
+
+                        <div class="flex items-center gap-3 p-3 bg-white rounded-xl border border-gray-200">
+                            <div class="w-8 h-8 bg-blue-100 rounded-lg flex items-center justify-center text-blue-600">
+                                <i class="fas fa-phone text-sm"></i>
+                            </div>
+                            <div class="flex-1">
+                                <p class="text-sm font-semibold text-gray-800">Reference Checks</p>
+                                <p class="text-xs text-gray-500">Automated calls</p>
+                            </div>
+                            <i class="fas fa-clock text-blue-500"></i>
+                        </div>
+
+                        <div class="flex items-center gap-3 p-3 bg-white rounded-xl border border-gray-200">
+                            <div class="w-8 h-8 bg-purple-100 rounded-lg flex items-center justify-center text-purple-600">
+                                <i class="fas fa-shield-alt text-sm"></i>
+                            </div>
+                            <div class="flex-1">
+                                <p class="text-sm font-semibold text-gray-800">Risk Assessment</p>
+                                <p class="text-xs text-gray-500">Credit bureau</p>
+                            </div>
+                            <i class="fas fa-check-circle text-green-500"></i>
+                        </div>
+                    </div>
+
+                    <div class="mt-6 p-4 bg-indigo-50 rounded-xl border border-indigo-100">
+                        <p class="text-sm font-semibold text-indigo-900 mb-2"><i class="fas fa-info-circle mr-1"></i> AI Assistant</p>
+                        <p class="text-xs text-indigo-700 mb-3">Our AI has flagged 2 documents for manual review based on anomaly detection.</p>
+                        <button class="w-full py-2 bg-indigo-600 text-white rounded-lg text-sm font-semibold hover:bg-indigo-700 transition flex items-center justify-center gap-2" title="Review flagged documents">
+                            <i class="fas fa-flag"></i> Review Flagged Items
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Vetting List -->
+                <div class="flex-1 overflow-y-auto p-6">
+                    
+                    <!-- Priority Alert -->
+                    <div class="bg-red-50 border border-red-200 rounded-2xl p-6 mb-6 flex items-center justify-between">
+                        <div class="flex items-center gap-4">
+                            <div class="w-12 h-12 bg-red-100 rounded-xl flex items-center justify-center text-red-600">
+                                <i class="fas fa-exclamation-triangle text-xl"></i>
+                            </div>
+                            <div>
+                                <h3 class="font-bold text-red-800">High-Priority Fraud Alert</h3>
+                                <p class="text-sm text-red-600">One application has been flagged for potential document tampering. Immediate review required.</p>
+                            </div>
+                        </div>
+                        <button class="px-6 py-3 bg-red-600 text-white rounded-xl font-semibold hover:bg-red-700 transition flex items-center justify-center gap-2" title="Investigate fraud alert immediately">
+                            <i class="fas fa-search"></i> Review Now
+                        </button>
+                    </div>
+
+                    <!-- Vetting Applications -->
+                    <div class="space-y-6">
+                        
+                        <!-- Application 1 - In Progress -->
+                        <div class="bg-white border border-gray-200 rounded-2xl p-6 hover:shadow-lg transition">
+                            <div class="flex items-start justify-between mb-4">
+                                <div class="flex items-center gap-4">
+                                    <img src="https://i.pravatar.cc/150?img=11" class="w-16 h-16 rounded-2xl object-cover" alt="Tenant">
+                                    <div>
+                                        <div class="flex items-center gap-2 mb-1">
+                                            <h3 class="font-bold text-lg text-gray-800">Thabo Mokoena</h3>
+                                            <span class="bg-blue-100 text-blue-700 text-xs px-2 py-1 rounded-full font-semibold">In Progress</span>
+                                        </div>
+                                        <p class="text-sm text-gray-500 mb-1">Applied for: <span class="font-semibold text-gray-700">3-Bed Family Home, Centurion</span></p>
+                                        <p class="text-sm text-gray-500">R18,000/month | Applied 2 hours ago</p>
+                                    </div>
+                                </div>
+                                <div class="text-right">
+                                    <div class="text-3xl font-bold text-blue-600">75%</div>
+                                    <p class="text-xs text-gray-500">Complete</p>
+                                </div>
+                            </div>
+
+                            <!-- Progress Steps -->
+                            <div class="mb-6">
+                                <div class="flex items-center justify-between mb-2">
+                                    <div class="flex items-center gap-2">
+                                        <div class="w-10 h-10 rounded-full bg-green-500 text-white flex items-center justify-center step-completed"><i class="fas fa-check"></i></div>
+                                        <span class="text-sm font-medium text-gray-700">ID</span>
+                                    </div>
+                                    <div class="flex-1 h-1 bg-green-500 mx-2"></div>
+                                    <div class="flex items-center gap-2">
+                                        <div class="w-10 h-10 rounded-full bg-green-500 text-white flex items-center justify-center step-completed"><i class="fas fa-check"></i></div>
+                                        <span class="text-sm font-medium text-gray-700">Bank</span>
+                                    </div>
+                                    <div class="flex-1 h-1 bg-blue-500 mx-2"></div>
+                                    <div class="flex items-center gap-2">
+                                        <div class="w-10 h-10 rounded-full bg-blue-500 text-white flex items-center justify-center step-active"><i class="fas fa-spinner fa-spin"></i></div>
+                                        <span class="text-sm font-medium text-gray-700">Docs</span>
+                                    </div>
+                                    <div class="flex-1 h-1 bg-gray-300 mx-2"></div>
+                                    <div class="flex items-center gap-2">
+                                        <div class="w-10 h-10 rounded-full bg-gray-200 text-gray-500 flex items-center justify-center step-pending"><i class="fas fa-phone"></i></div>
+                                        <span class="text-sm font-medium text-gray-400">Ref</span>
+                                    </div>
+                                    <div class="flex-1 h-1 bg-gray-300 mx-2"></div>
+                                    <div class="flex items-center gap-2">
+                                        <div class="w-10 h-10 rounded-full bg-gray-200 text-gray-500 flex items-center justify-center step-pending"><i class="fas fa-shield-alt"></i></div>
+                                        <span class="text-sm font-medium text-gray-400">Risk</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Document Preview -->
+                            <div class="grid grid-cols-3 gap-4 mb-4">
+                                <div class="border border-gray-200 rounded-xl p-4 bg-green-50/50">
+                                    <div class="flex items-center justify-between mb-2">
+                                        <i class="fas fa-id-card text-green-600 text-2xl"></i>
+                                        <span class="text-xs bg-green-100 text-green-700 px-2 py-1 rounded-full">Verified</span>
+                                    </div>
+                                    <p class="text-sm font-semibold text-gray-800">Smart ID Card</p>
+                                    <p class="text-xs text-gray-500">Home Affairs confirmed</p>
+                                    <p class="text-xs text-green-600 mt-1"><i class="fas fa-check mr-1"></i>Match: 99.8%</p>
+                                </div>
+
+                                <div class="border border-gray-200 rounded-xl p-4 bg-green-50/50">
+                                    <div class="flex items-center justify-between mb-2">
+                                        <i class="fas fa-university text-green-600 text-2xl"></i>
+                                        <span class="text-xs bg-green-100 text-green-700 px-2 py-1 rounded-full">Linked</span>
+                                    </div>
+                                    <p class="text-sm font-semibold text-gray-800">FNB Account</p>
+                                    <p class="text-xs text-gray-500">****4532 confirmed</p>
+                                    <p class="text-xs text-green-600 mt-1"><i class="fas fa-check mr-1"></i>Income: R32,400</p>
+                                </div>
+
+                                <div class="border border-blue-200 rounded-xl p-4 bg-blue-50/50">
+                                    <div class="flex items-center justify-between mb-2">
+                                        <i class="fas fa-file-invoice text-blue-600 text-2xl"></i>
+                                        <span class="text-xs bg-blue-100 text-blue-700 px-2 py-1 rounded-full">Analyzing</span>
+                                    </div>
+                                    <p class="text-sm font-semibold text-gray-800">Latest Payslip</p>
+                                    <p class="text-xs text-gray-500">March 2026</p>
+                                    <p class="text-xs text-blue-600 mt-1"><i class="fas fa-robot mr-1"></i>AI reviewing...</p>
+                                </div>
+                            </div>
+
+                            <div class="flex gap-3">
+                                <button class="flex-1 bg-indigo-600 text-white py-3 rounded-xl font-semibold hover:bg-indigo-700 transition flex items-center justify-center gap-2" title="View complete application">
+                                    <i class="fas fa-eye"></i> View Full Application
+                                </button>
+                                <button class="px-6 border border-gray-300 rounded-xl font-semibold text-gray-600 hover:bg-gray-50 transition flex items-center gap-2" title="Request additional documentation">
+                                    <i class="fas fa-file-upload"></i> Request More Docs
+                                </button>
+                                <button class="px-6 border border-red-300 text-red-600 rounded-xl font-semibold hover:bg-red-50 transition flex items-center gap-2" title="Reject this application">
+                                    <i class="fas fa-times-circle"></i> Reject
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Application 2 - Fraud Alert -->
+                        <div class="bg-white border-2 border-red-300 rounded-2xl p-6 hover:shadow-lg transition">
+                            <div class="flex items-start justify-between mb-4">
+                                <div class="flex items-center gap-4">
+                                    <div class="relative">
+                                        <img src="https://i.pravatar.cc/150?img=60" class="w-16 h-16 rounded-2xl object-cover" alt="Tenant">
+                                        <div class="absolute -top-2 -right-2 w-6 h-6 bg-red-500 rounded-full flex items-center justify-center text-white text-xs"><i class="fas fa-exclamation"></i></div>
+                                    </div>
+                                    <div>
+                                        <div class="flex items-center gap-2 mb-1">
+                                            <h3 class="font-bold text-lg text-gray-800">John Smith</h3>
+                                            <span class="bg-red-100 text-red-700 text-xs px-2 py-1 rounded-full font-semibold"><i class="fas fa-exclamation-triangle mr-1"></i>Fraud Alert</span>
+                                        </div>
+                                        <p class="text-sm text-gray-500 mb-1">Applied for: <span class="font-semibold text-gray-700">2-Bed Apartment, Hatfield</span></p>
+                                        <p class="text-sm text-gray-500">R12,500/month | Applied 30 mins ago</p>
+                                    </div>
+                                </div>
+                                <div class="text-right">
+                                    <div class="text-3xl font-bold text-red-600">15%</div>
+                                    <p class="text-xs text-gray-500">Flagged</p>
+                                </div>
+                            </div>
+
+                            <!-- Fraud Warning -->
+                            <div class="bg-red-50 border border-red-200 rounded-xl p-4 mb-4">
+                                <div class="flex items-start gap-3">
+                                    <i class="fas fa-robot text-red-600 text-2xl mt-1"></i>
+                                    <div class="flex-1">
+                                        <p class="font-semibold text-red-800 mb-1">AI Fraud Detection Alert</p>
+                                        <ul class="text-sm text-red-700 space-y-1">
+                                            <li><i class="fas fa-times-circle mr-2"></i>Bank statement shows signs of digital manipulation (Photoshop metadata detected)</li>
+                                            <li><i class="fas fa-times-circle mr-2"></i>Employer phone number is a VoIP line, not registered to stated company</li>
+                                            <li><i class="fas fa-times-circle mr-2"></i>Income amount (R45,000) is 340% above market average for stated occupation</li>
+                                        </ul>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="flex gap-3">
+                                <button class="flex-1 bg-red-600 text-white py-3 rounded-xl font-semibold hover:bg-red-700 transition flex items-center justify-center gap-2" title="Reject and report as fraudulent">
+                                    <i class="fas fa-ban"></i> Reject & Report
+                                </button>
+                                <button class="flex-1 bg-amber-600 text-white py-3 rounded-xl font-semibold hover:bg-amber-700 transition flex items-center justify-center gap-2" title="Request in-person verification">
+                                    <i class="fas fa-user-check"></i> Request In-Person Verification
+                                </button>
+                                <button class="px-6 border border-gray-300 rounded-xl font-semibold text-gray-600 hover:bg-gray-50 transition flex items-center justify-center gap-2" title="Escalate to manager review">
+                                    <i class="fas fa-arrow-up"></i> Escalate to Manager
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Application 3 - Approved -->
+                        <div class="bg-white border border-gray-200 rounded-2xl p-6 hover:shadow-lg transition opacity-75">
+                            <div class="flex items-center justify-between mb-4">
+                                <div class="flex items-center gap-4">
+                                    <img src="https://i.pravatar.cc/150?img=9" class="w-16 h-16 rounded-2xl object-cover" alt="Tenant">
+                                    <div>
+                                        <div class="flex items-center gap-2 mb-1">
+                                            <h3 class="font-bold text-lg text-gray-800">Lisa van der Merwe</h3>
+                                            <span class="bg-green-100 text-green-700 text-xs px-2 py-1 rounded-full font-semibold"><i class="fas fa-check-circle mr-1"></i>Approved</span>
+                                        </div>
+                                        <p class="text-sm text-gray-500 mb-1">Applied for: <span class="font-semibold text-gray-700">Studio Apartment, Sunnyside</span></p>
+                                        <p class="text-sm text-gray-500">R6,800/month | Processed 4 hours ago</p>
+                                    </div>
+                                </div>
+                                <div class="text-right">
+                                    <div class="text-3xl font-bold text-green-600">98%</div>
+                                    <p class="text-xs text-gray-500">Score</p>
+                                </div>
+                            </div>
+
+                            <div class="flex items-center gap-4 p-4 bg-green-50 rounded-xl mb-4">
+                                <i class="fas fa-shield-alt text-green-600 text-3xl"></i>
+                                <div class="flex-1">
+                                    <p class="font-semibold text-green-800">Ready for Lease Signing</p>
+                                    <p class="text-sm text-green-600">All verification passed. Rent Guarantee approved. Deposit held in escrow.</p>
+                                </div>
+                                <button class="px-6 py-3 bg-green-600 text-white rounded-xl font-semibold hover:bg-green-700 transition">Send Lease</button>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tenants Modal -->
+    <div id="tenantsModal" class="fixed inset-0 z-[60] hidden">
+        <div class="modal-overlay absolute inset-0" onclick="closeTenantsModal()"></div>
+        <div class="absolute inset-4 md:inset-10 bg-white rounded-3xl shadow-2xl overflow-hidden flex flex-col fade-in transition-colors duration-300">
+            
+            <!-- Modal Header -->
+            <div class="p-6 border-b border-gray-200 flex items-center justify-between bg-gradient-to-r from-indigo-600 to-purple-600 text-white">
+                <div class="flex items-center gap-4">
+                    <div class="w-12 h-12 bg-white/20 rounded-xl flex items-center justify-center">
+                        <i class="fas fa-users text-2xl"></i>
+                    </div>
+                    <div>
+                        <h2 class="text-2xl font-bold">Tenant Management</h2>
+                        <p class="text-indigo-200">156 active tenants across 142 properties</p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-4">
+                    <div class="relative">
+                        <input type="text" placeholder="Search tenants..." class="pl-10 pr-4 py-2 rounded-xl bg-white/20 border border-white/30 text-white placeholder-indigo-200 focus:outline-none focus:bg-white/30 w-64">
+                        <i class="fas fa-search absolute left-3 top-1/2 -translate-y-1/2 text-indigo-200"></i>
+                    </div>
+                    <button onclick="closeTenantsModal()" class="w-10 h-10 bg-white/20 rounded-xl flex items-center justify-center hover:bg-white/30 transition" title="Close this modal">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Modal Content -->
+            <div class="flex-1 overflow-hidden flex">
+                
+                <!-- Sidebar Filters -->
+                <div class="w-64 border-r border-gray-200 p-6 overflow-y-auto">
+                    <button class="w-full mb-6 bg-indigo-600 text-white py-3 rounded-xl font-semibold hover:bg-indigo-700 transition flex items-center justify-center gap-2">
+                        <i class="fas fa-plus"></i> Add Tenant
+                    </button>
+
+                    <div class="space-y-6">
+                        <div>
+                            <h4 class="font-semibold text-gray-800 mb-3">Status</h4>
+                            <div class="space-y-2">
+                                <label class="flex items-center gap-2 cursor-pointer">
+                                    <input type="checkbox" checked class="rounded text-indigo-600">
+                                    <span class="text-sm text-gray-600">Active (156)</span>
+                                </label>
+                                <label class="flex items-center gap-2 cursor-pointer">
+                                    <input type="checkbox" class="rounded text-indigo-600">
+                                    <span class="text-sm text-gray-600">Pending Move-in (8)</span>
+                                </label>
+                                <label class="flex items-center gap-2 cursor-pointer">
+                                    <input type="checkbox" class="rounded text-indigo-600">
+                                    <span class="text-sm text-gray-600">Notice Given (4)</span>
+                                </label>
+                                <label class="flex items-center gap-2 cursor-pointer">
+                                    <input type="checkbox" class="rounded text-indigo-600">
+                                    <span class="text-sm text-gray-600">Past Tenant (312)</span>
+                                </label>
+                            </div>
+                        </div>
+
+                        <div>
+                            <h4 class="font-semibold text-gray-800 mb-3">Rent Status</h4>
+                            <div class="space-y-2">
+                                <label class="flex items-center gap-2 cursor-pointer">
+                                    <input type="checkbox" checked class="rounded text-indigo-600">
+                                    <span class="text-sm text-gray-600">Paid Up (148)</span>
+                                </label>
+                                <label class="flex items-center gap-2 cursor-pointer">
+                                    <input type="checkbox" class="rounded text-indigo-600">
+                                    <span class="text-sm text-gray-600">Partial (5)</span>
+                                </label>
+                                <label class="flex items-center gap-2 cursor-pointer">
+                                    <input type="checkbox" class="rounded text-indigo-600">
+                                    <span class="text-sm text-gray-600">Overdue (3)</span>
+                                </label>
+                                <label class="flex items-center gap-2 cursor-pointer">
+                                    <input type="checkbox" checked class="rounded text-indigo-600">
+                                    <span class="text-sm text-gray-600">Rent Guarantee (142)</span>
+                                </label>
+                            </div>
+                        </div>
+
+                        <div>
+                            <h4 class="font-semibold text-gray-800 mb-3">Property Type</h4>
+                            <div class="space-y-2">
+                                <label class="flex items-center gap-2 cursor-pointer">
+                                    <input type="checkbox" checked class="rounded text-indigo-600">
+                                    <span class="text-sm text-gray-600">Apartments (89)</span>
+                                </label>
+                                <label class="flex items-center gap-2 cursor-pointer">
+                                    <input type="checkbox" checked class="rounded text-indigo-600">
+                                    <span class="text-sm text-gray-600">Houses (52)</span>
+                                </label>
+                                <label class="flex items-center gap-2 cursor-pointer">
+                                    <input type="checkbox" class="rounded text-indigo-600">
+                                    <span class="text-sm text-gray-600">Commercial (15)</span>
+                                </label>
+                            </div>
+                        </div>
+
+                        <div>
+                            <h4 class="font-semibold text-gray-800 mb-3">Area</h4>
+                            <select class="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm">
+                                <option>All Areas</option>
+                                <option>Hatfield (45)</option>
+                                <option>Centurion (38)</option>
+                                <option>Sunnyside (28)</option>
+                                <option>Brooklyn (22)</option>
+                                <option>Other (23)</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tenant List -->
+                <div class="flex-1 overflow-y-auto p-6">
+                    
+                    <!-- Stats Bar -->
+                    <div class="grid grid-cols-4 gap-4 mb-6">
+                        <div class="bg-green-50 rounded-xl p-4 border border-green-100">
+                            <p class="text-2xl font-bold text-green-600">98%</p>
+                            <p class="text-xs text-gray-600">Collection Rate</p>
+                        </div>
+                        <div class="bg-blue-50 rounded-xl p-4 border border-blue-100">
+                            <p class="text-2xl font-bold text-blue-600">R12.4M</p>
+                            <p class="text-xs text-gray-600">Monthly Rental Income</p>
+                        </div>
+                        <div class="bg-purple-50 rounded-xl p-4 border border-purple-100">
+                            <p class="text-2xl font-bold text-purple-600">4.2 yrs</p>
+                            <p class="text-xs text-gray-600">Avg. Tenancy</p>
+                        </div>
+                        <div class="bg-amber-50 rounded-xl p-4 border border-amber-100">
+                            <p class="text-2xl font-bold text-amber-600">3</p>
+                            <p class="text-xs text-gray-600">Maintenance Requests</p>
+                        </div>
+                    </div>
+
+                    <!-- Tenant Cards -->
+                    <div class="space-y-4">
+                        
+                        <!-- Tenant 1 -->
+                        <div class="bg-white border border-gray-200 rounded-2xl p-6 hover:shadow-lg transition group">
+                            <div class="flex items-start justify-between">
+                                <div class="flex gap-4">
+                                    <div class="relative">
+                                        <img src="https://i.pravatar.cc/150?img=11" class="w-16 h-16 rounded-2xl object-cover" alt="Tenant">
+                                        <div class="absolute -bottom-2 -right-2 w-6 h-6 bg-green-500 rounded-full border-2 border-white flex items-center justify-center">
+                                            <i class="fas fa-check text-white text-xs"></i>
+                                        </div>
+                                    </div>
+                                    <div>
+                                        <div class="flex items-center gap-2 mb-1">
+                                            <h3 class="font-bold text-lg text-gray-800">Thabo Mokoena</h3>
+                                            <span class="bg-green-100 text-green-700 text-xs px-2 py-1 rounded-full font-semibold">Active</span>
+                                            <span class="bg-purple-100 text-purple-700 text-xs px-2 py-1 rounded-full font-semibold"><i class="fas fa-shield-alt mr-1"></i>Guaranteed</span>
+                                        </div>
+                                        <p class="text-sm text-gray-500 mb-2"><i class="fas fa-envelope mr-1"></i> thabo.m@email.com | <i class="fas fa-phone mr-1"></i> 082 123 4567</p>
+                                        
+                                        <div class="flex items-center gap-6 text-sm">
+                                            <div>
+                                                <p class="text-xs text-gray-400">Property</p>
+                                                <p class="font-semibold text-gray-700">3-Bed Family Home, Centurion</p>
+                                            </div>
+                                            <div>
+                                                <p class="text-xs text-gray-400">Monthly Rent</p>
+                                                <p class="font-semibold text-gray-700">R18,000</p>
+                                            </div>
+                                            <div>
+                                                <p class="text-xs text-gray-400">Lease Ends</p>
+                                                <p class="font-semibold text-gray-700">31 Aug 2026</p>
+                                            </div>
+                                            <div>
+                                                <p class="text-xs text-gray-400">Deposit Held</p>
+                                                <p class="font-semibold text-gray-700">R36,000</p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <div class="flex flex-col gap-2">
+                                    <button class="p-2 text-gray-400 hover:text-indigo-600 hover:bg-indigo-50 rounded-lg transition" title="View Profile">
+                                        <i class="fas fa-user-circle text-xl"></i>
+                                    </button>
+                                    <button class="p-2 text-gray-400 hover:text-green-600 hover:bg-green-50 rounded-lg transition" title="WhatsApp">
+                                        <i class="fab fa-whatsapp text-xl"></i>
+                                    </button>
+                                    <button class="p-2 text-gray-400 hover:text-amber-600 hover:bg-amber-50 rounded-lg transition" title="Payment History">
+                                        <i class="fas fa-history text-xl"></i>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Payment Timeline -->
+                            <div class="mt-4 pt-4 border-t border-gray-100">
+                                <div class="flex items-center justify-between mb-2">
+                                    <p class="text-xs font-semibold text-gray-500">PAYMENT HISTORY - LAST 6 MONTHS</p>
+                                    <span class="text-xs text-green-600 font-semibold"><i class="fas fa-check-circle mr-1"></i>Always on time</span>
+                                </div>
+                                <div class="flex gap-2">
+                                    <div class="flex-1 bg-green-100 rounded-lg p-2 text-center">
+                                        <p class="text-xs text-gray-500">Sep</p>
+                                        <i class="fas fa-check-circle text-green-600"></i>
+                                    </div>
+                                    <div class="flex-1 bg-green-100 rounded-lg p-2 text-center">
+                                        <p class="text-xs text-gray-500">Oct</p>
+                                        <i class="fas fa-check-circle text-green-600"></i>
+                                    </div>
+                                    <div class="flex-1 bg-green-100 rounded-lg p-2 text-center">
+                                        <p class="text-xs text-gray-500">Nov</p>
+                                        <i class="fas fa-check-circle text-green-600"></i>
+                                    </div>
+                                    <div class="flex-1 bg-green-100 rounded-lg p-2 text-center">
+                                        <p class="text-xs text-gray-500">Dec</p>
+                                        <i class="fas fa-check-circle text-green-600"></i>
+                                    </div>
+                                    <div class="flex-1 bg-green-100 rounded-lg p-2 text-center">
+                                        <p class="text-xs text-gray-500">Jan</p>
+                                        <i class="fas fa-check-circle text-green-600"></i>
+                                    </div>
+                                    <div class="flex-1 bg-green-100 rounded-lg p-2 text-center">
+                                        <p class="text-xs text-gray-500">Feb</p>
+                                        <i class="fas fa-check-circle text-green-600"></i>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Quick Actions -->
+                            <div class="mt-4 flex gap-2">
+                                <button class="px-4 py-2 bg-indigo-50 text-indigo-600 rounded-lg text-sm font-semibold hover:bg-indigo-100 transition flex items-center gap-1" title="View lease agreement">
+                                    <i class="fas fa-file-contract"></i> View Lease
+                                </button>
+                                <button class="px-4 py-2 bg-gray-50 text-gray-600 rounded-lg text-sm font-semibold hover:bg-gray-100 transition">Maintenance History</button>
+                                <button class="px-4 py-2 bg-gray-50 text-gray-600 rounded-lg text-sm font-semibold hover:bg-gray-100 transition">Download Statement</button>
+                                <button class="px-4 py-2 bg-amber-50 text-amber-600 rounded-lg text-sm font-semibold hover:bg-amber-100 transition ml-auto">Renew Lease</button>
+                            </div>
+                        </div>
+
+                        <!-- Tenant 2 - Overdue -->
+                        <div class="bg-white border border-red-200 rounded-2xl p-6 hover:shadow-lg transition group">
+                            <div class="flex items-start justify-between">
+                                <div class="flex gap-4">
+                                    <div class="relative">
+                                        <img src="https://i.pravatar.cc/150?img=33" class="w-16 h-16 rounded-2xl object-cover" alt="Tenant">
+                                        <div class="absolute -bottom-2 -right-2 w-6 h-6 bg-red-500 rounded-full border-2 border-white flex items-center justify-center">
+                                            <i class="fas fa-exclamation text-white text-xs"></i>
+                                        </div>
+                                    </div>
+                                    <div>
+                                        <div class="flex items-center gap-2 mb-1">
+                                            <h3 class="font-bold text-lg text-gray-800">Sarah Johnson</h3>
+                                            <span class="bg-red-100 text-red-700 text-xs px-2 py-1 rounded-full font-semibold">Overdue</span>
+                                            <span class="bg-purple-100 text-purple-700 text-xs px-2 py-1 rounded-full font-semibold"><i class="fas fa-shield-alt mr-1"></i>Guaranteed</span>
+                                        </div>
+                                        <p class="text-sm text-gray-500 mb-2"><i class="fas fa-envelope mr-1"></i> sarah.j@email.com | <i class="fas fa-phone mr-1"></i> 083 987 6543</p>
+                                        
+                                        <div class="flex items-center gap-6 text-sm">
+                                            <div>
+                                                <p class="text-xs text-gray-400">Property</p>
+                                                <p class="font-semibold text-gray-700">2-Bed Apartment, Hatfield</p>
+                                            </div>
+                                            <div>
+                                                <p class="text-xs text-gray-400">Monthly Rent</p>
+                                                <p class="font-semibold text-gray-700">R12,500</p>
+                                            </div>
+                                            <div>
+                                                <p class="text-xs text-gray-400">Days Overdue</p>
+                                                <p class="font-semibold text-red-600">7 days</p>
+                                            </div>
+                                            <div>
+                                                <p class="text-xs text-gray-400">Amount Due</p>
+                                                <p class="font-semibold text-red-600">R12,500</p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <div class="flex flex-col gap-2">
+                                    <button class="p-2 text-gray-400 hover:text-indigo-600 hover:bg-indigo-50 rounded-lg transition">
+                                        <i class="fas fa-user-circle text-xl"></i>
+                                    </button>
+                                    <button class="p-2 text-gray-400 hover:text-green-600 hover:bg-green-50 rounded-lg transition">
+                                        <i class="fab fa-whatsapp text-xl"></i>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Alert Banner -->
+                            <div class="mt-4 bg-red-50 border border-red-100 rounded-xl p-4 flex items-center justify-between">
+                                <div class="flex items-center gap-3">
+                                    <i class="fas fa-exclamation-triangle text-red-500 text-xl"></i>
+                                    <div>
+                                        <p class="font-semibold text-red-800">Rent Payment Overdue</p>
+                                        <p class="text-sm text-red-600">Payment was due on March 1, 2026. Rent Guarantee claim can be initiated after 14 days.</p>
+                                    </div>
+                                </div>
+                                <div class="flex gap-2">
+                                    <button class="px-4 py-2 bg-white text-red-600 rounded-lg text-sm font-semibold border border-red-200 hover:bg-red-50 transition">Send Reminder</button>
+                                    <button class="px-4 py-2 bg-red-600 text-white rounded-lg text-sm font-semibold hover:bg-red-700 transition">Initiate Claim</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Tenant 3 - Pending Move-in -->
+                        <div class="bg-white border border-gray-200 rounded-2xl p-6 hover:shadow-lg transition group opacity-75">
+                            <div class="flex items-start justify-between">
+                                <div class="flex gap-4">
+                                    <div class="relative">
+                                        <img src="https://i.pravatar.cc/150?img=9" class="w-16 h-16 rounded-2xl object-cover" alt="Tenant">
+                                        <div class="absolute -bottom-2 -right-2 w-6 h-6 bg-amber-500 rounded-full border-2 border-white flex items-center justify-center">
+                                            <i class="fas fa-clock text-white text-xs"></i>
+                                        </div>
+                                    </div>
+                                    <div>
+                                        <div class="flex items-center gap-2 mb-1">
+                                            <h3 class="font-bold text-lg text-gray-800">Lisa van der Merwe</h3>
+                                            <span class="bg-amber-100 text-amber-700 text-xs px-2 py-1 rounded-full font-semibold">Move-in Pending</span>
+                                        </div>
+                                        <p class="text-sm text-gray-500 mb-2"><i class="fas fa-envelope mr-1"></i> lisa.vdm@email.com | <i class="fas fa-phone mr-1"></i> 072 456 7890</p>
+                                        
+                                        <div class="flex items-center gap-6 text-sm">
+                                            <div>
+                                                <p class="text-xs text-gray-400">Property</p>
+                                                <p class="font-semibold text-gray-700">Studio Apartment, Sunnyside</p>
+                                            </div>
+                                            <div>
+                                                <p class="text-xs text-gray-400">Monthly Rent</p>
+                                                <p class="font-semibold text-gray-700">R6,800</p>
+                                            </div>
+                                            <div>
+                                                <p class="text-xs text-gray-400">Move-in Date</p>
+                                                <p class="font-semibold text-gray-700">April 1, 2026</p>
+                                            </div>
+                                            <div>
+                                                <p class="text-xs text-gray-400">Deposit Status</p>
+                                                <p class="font-semibold text-amber-600">Awaiting Payment</p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Progress Steps -->
+                            <div class="mt-4 pt-4 border-t border-gray-100">
+                                <div class="flex items-center justify-between">
+                                    <div class="flex items-center gap-2">
+                                        <div class="w-8 h-8 bg-green-500 rounded-full flex items-center justify-center text-white text-xs"><i class="fas fa-check"></i></div>
+                                        <span class="text-sm text-gray-600">Application</span>
+                                    </div>
+                                    <div class="flex-1 h-1 bg-green-200 mx-2"></div>
+                                    <div class="flex items-center gap-2">
+                                        <div class="w-8 h-8 bg-green-500 rounded-full flex items-center justify-center text-white text-xs"><i class="fas fa-check"></i></div>
+                                        <span class="text-sm text-gray-600">Vetting</span>
+                                    </div>
+                                    <div class="flex-1 h-1 bg-green-200 mx-2"></div>
+                                    <div class="flex items-center gap-2">
+                                        <div class="w-8 h-8 bg-green-500 rounded-full flex items-center justify-center text-white text-xs"><i class="fas fa-check"></i></div>
+                                        <span class="text-sm text-gray-600">Lease Signed</span>
+                                    </div>
+                                    <div class="flex-1 h-1 bg-amber-200 mx-2"></div>
+                                    <div class="flex items-center gap-2">
+                                        <div class="w-8 h-8 bg-amber-500 rounded-full flex items-center justify-center text-white text-xs"><i class="fas fa-clock"></i></div>
+                                        <span class="text-sm font-semibold text-amber-600">Deposit</span>
+                                    </div>
+                                    <div class="flex-1 h-1 bg-gray-200 mx-2"></div>
+                                    <div class="flex items-center gap-2">
+                                        <div class="w-8 h-8 bg-gray-200 rounded-full flex items-center justify-center text-gray-400 text-xs"><i class="fas fa-home"></i></div>
+                                        <span class="text-sm text-gray-400">Move-in</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <!-- Pagination -->
+                    <div class="mt-6 flex items-center justify-between">
+                        <p class="text-sm text-gray-500">Showing 3 of 156 tenants</p>
+                        <div class="flex gap-2">
+                            <button class="px-4 py-2 border border-gray-200 rounded-lg text-sm text-gray-600 hover:bg-gray-50 transition disabled:opacity-50" disabled>Previous</button>
+                            <button class="px-4 py-2 bg-indigo-600 text-white rounded-lg text-sm hover:bg-indigo-700 transition">1</button>
+                            <button class="px-4 py-2 border border-gray-200 rounded-lg text-sm text-gray-600 hover:bg-gray-50 transition">2</button>
+                            <button class="px-4 py-2 border border-gray-200 rounded-lg text-sm text-gray-600 hover:bg-gray-50 transition">3</button>
+                            <span class="px-2 py-2 text-gray-400">...</span>
+                            <button class="px-4 py-2 border border-gray-200 rounded-lg text-sm text-gray-600 hover:bg-gray-50 transition">52</button>
+                            <button class="px-4 py-2 border border-gray-200 rounded-lg text-sm text-gray-600 hover:bg-gray-50 transition">Next</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+    </div>
+
+    <!-- ============================================
+         JAVASCRIPT - FUNCTIONALITY & INTERACTIONS
+         ============================================ -->
+    <script>
+        /* ===================================== */
+        /* DARK MODE TOGGLE */
+        /* ===================================== */
+        const darkModeToggle = document.getElementById('darkModeToggle');
+        const html = document.documentElement;
+        
+        // Load dark mode preference from localStorage
+        if (localStorage.getItem('darkMode') === 'true') {
+            html.classList.add('dark');
+            darkModeToggle.checked = true;
+        }
+        
+        // Listen for dark mode toggle changes
+        darkModeToggle.addEventListener('change', function() {
+            if (this.checked) {
+                html.classList.add('dark');
+                localStorage.setItem('darkMode', 'true');
+            } else {
+                html.classList.remove('dark');
+                localStorage.setItem('darkMode', 'false');
+            }
+        });
+
+        /* ===================================== */
+        /* MODAL MANAGEMENT FUNCTIONS */
+        /* ===================================== */
+        function openModal(modalId) {
+            document.getElementById(modalId).classList.remove('hidden');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeModal(modalId) {
+            document.getElementById(modalId).classList.add('hidden');
+            document.body.style.overflow = '';
+        }
+
+        // Properties Modal
+        const propertiesModal = document.getElementById('propertiesModal');
+        const propertiesCard = document.getElementById('propertiesCard');
+        const propertiesNavBtn = document.getElementById('propertiesNavBtn');
+
+        function openPropertiesModal() { openModal('propertiesModal'); }
+        function closePropertiesModal() { closeModal('propertiesModal'); }
+
+        propertiesCard.addEventListener('click', openPropertiesModal);
+        propertiesNavBtn.addEventListener('click', function(e) {
+            e.preventDefault();
+            openPropertiesModal();
+        });
+
+        // Tenants Modal
+        const tenantsModal = document.getElementById('tenantsModal');
+        const tenantsCard = document.getElementById('tenantsCard');
+        const tenantsNavBtn = document.getElementById('tenantsNavBtn');
+
+        function openTenantsModal() { openModal('tenantsModal'); }
+        function closeTenantsModal() { closeModal('tenantsModal'); }
+
+        tenantsCard.addEventListener('click', openTenantsModal);
+        tenantsNavBtn.addEventListener('click', function(e) {
+            e.preventDefault();
+            openTenantsModal();
+        });
+
+        // Vetting Modal
+        const vettingModal = document.getElementById('vettingModal');
+        const vettingCard = document.getElementById('vettingCard');
+        const vettingNavBtn = document.getElementById('vettingNavBtn');
+
+        function openVettingModal() { openModal('vettingModal'); }
+        function closeVettingModal() { closeModal('vettingModal'); }
+
+        vettingCard.addEventListener('click', openVettingModal);
+        vettingNavBtn.addEventListener('click', function(e) {
+            e.preventDefault();
+            openVettingModal();
+        });
+
+        // Close on Escape key
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') {
+                closePropertiesModal();
+                closeTenantsModal();
+                closeVettingModal();
+            }
+        });
+
+        // Performance Chart
+        const ctx = document.getElementById('performanceChart').getContext('2d');
+        const performanceChart = new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+                datasets: [{
+                    label: 'Views',
+                    data: [1200, 1900, 1500, 2200, 2800, 3200, 2400],
+                    borderColor: '#4f46e5',
+                    backgroundColor: 'rgba(79, 70, 229, 0.1)',
+                    tension: 0.4,
+                    fill: true
+                }, {
+                    label: 'Inquiries',
+                    data: [45, 62, 48, 85, 92, 120, 78],
+                    borderColor: '#10b981',
+                    backgroundColor: 'rgba(16, 185, 129, 0.1)',
+                    tension: 0.4,
+                    fill: true
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'bottom',
+                        labels: {
+                            usePointStyle: true,
+                            padding: 20
+                        }
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        grid: {
+                            color: 'rgba(0, 0, 0, 0.05)'
+                        }
+                    },
+                    x: {
+                        grid: {
+                            display: false
+                        }
+                    }
+                }
+            }
+        });
+
+        // Simulate real-time updates
+        setInterval(() => {
+            const notification = document.querySelector('.fa-bell + span');
+            notification.style.opacity = notification.style.opacity === '0' ? '1' : '0';
+        }, 2000);
+
+        // Sidebar active states
+        document.querySelectorAll('.sidebar-item').forEach(item => {
+            item.addEventListener('click', function(e) {
+                if (!this.id.includes('NavBtn')) {
+                    e.preventDefault();
+                    document.querySelectorAll('.sidebar-item').forEach(i => i.classList.remove('active'));
+                    this.classList.add('active');
+                }
+            });
+        });
+    </script>
+</body>
+</html>
